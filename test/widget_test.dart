@@ -177,6 +177,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No submissions yet'), findsOneWidget);
 
+    // Switch to Directory tab and verify search/filter/sort controls
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Directory'));
+    await tester.pumpAndSettle();
+    expect(find.text('Form Directory'), findsOneWidget);
+    expect(find.text('Showing 12 of 12 forms'), findsOneWidget);
+    expect(find.text('Sort'), findsOneWidget);
+
+    // Filter to Identity
+    await tester.tap(find.widgetWithText(FilterChip, 'Identity (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 2 of 12 forms'), findsOneWidget);
+    expect(find.text('Aadhaar Address Update'), findsOneWidget);
+    expect(find.text('PAN Card Application'), findsOneWidget);
+
     // Switch to Settings tab and change theme mode to Dark
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

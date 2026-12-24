@@ -26,12 +26,14 @@ class ExploreFormsPage extends StatefulWidget {
     required this.authController,
     required this.onStartTemplate,
     required this.onOpenHistory,
+    this.onOpenDirectory,
   });
 
   final HomeController controller;
   final AuthController authController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
   final VoidCallback onOpenHistory;
+  final VoidCallback? onOpenDirectory;
 
   @override
   State<ExploreFormsPage> createState() => _ExploreFormsPageState();
@@ -200,7 +202,12 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                           },
                           child: const Text('Clear'),
                         )
-                      : null,
+                      : (widget.onOpenDirectory != null
+                          ? TextButton(
+                              onPressed: widget.onOpenDirectory,
+                              child: const Text('See Directory'),
+                            )
+                          : null),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (serviceCategories.isEmpty)

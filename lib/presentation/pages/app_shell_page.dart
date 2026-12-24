@@ -8,6 +8,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/formly_logo.dart';
 import 'explore_forms_page.dart';
+import 'form_directory_page.dart';
 import 'form_wizard_page.dart';
 import 'history_page.dart';
 import 'settings_page.dart';
@@ -46,7 +47,7 @@ class _AppShellPageState extends State<AppShellPage> {
     );
 
     if (result != null && mounted) {
-      setState(() => _selectedIndex = 1);
+      setState(() => _selectedIndex = 2);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${result.templateTitle} saved to History.'),
@@ -97,7 +98,12 @@ class _AppShellPageState extends State<AppShellPage> {
               controller: widget.homeController,
               authController: widget.authController,
               onStartTemplate: _openWizard,
-              onOpenHistory: () => setState(() => _selectedIndex = 1),
+              onOpenHistory: () => setState(() => _selectedIndex = 2),
+              onOpenDirectory: () => setState(() => _selectedIndex = 1),
+            ),
+            FormDirectoryPage(
+              homeController: widget.homeController,
+              onStartTemplate: _openWizard,
             ),
             HistoryPage(
               controller: widget.homeController,
@@ -117,7 +123,12 @@ class _AppShellPageState extends State<AppShellPage> {
           const NavigationDestination(
             icon: Icon(Icons.explore_outlined),
             selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+            label: 'Home',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.folder_copy_outlined),
+            selectedIcon: Icon(Icons.folder_copy_rounded),
+            label: 'Directory',
           ),
           NavigationDestination(
             icon: Badge(
@@ -215,7 +226,12 @@ class _AppShellPageState extends State<AppShellPage> {
                         const NavigationRailDestination(
                           icon: Icon(Icons.explore_outlined),
                           selectedIcon: Icon(Icons.explore_rounded),
-                          label: Text('Explore'),
+                          label: Text('Home'),
+                        ),
+                        const NavigationRailDestination(
+                          icon: Icon(Icons.folder_copy_outlined),
+                          selectedIcon: Icon(Icons.folder_copy_rounded),
+                          label: Text('Directory'),
                         ),
                         NavigationRailDestination(
                           icon: Badge(

@@ -1,0 +1,311 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/empty_state_view.dart';
+import '../../core/widgets/section_header.dart';
+import '../../data/datasources/service_category_seed.dart';
+import '../../domain/entities/form_template_entity.dart';
+import '../controllers/directory_controller.dart';
+import '../controllers/home_controller.dart';
+import '../widgets/directory_form_card.dart';
+
+/// Searchable Form Directory with clean cards, category filters, and sorting.
+class FormDirectoryPage extends StatefulWidget {
+  const FormDirectoryPage({
+    super.key,
+    required this.homeController,
+    required this.onStartTemplate,
+  });
+
+  final HomeController homeController;
+  final ValueChanged<FormTemplateEntity> onStartTemplate;
+
+  @override
+  State<FormDirectoryPage> createState() => _FormDirectoryPageState();
+}
+
+class _FormDirectoryPageState extends State<FormDirectoryPage> {
+  final DirectoryController _directoryController = DirectoryController();
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _directoryController.dispose();
+    super.dispose();
+  }
+
+  void _resetAll() {
+    _searchController.clear();
+    _directoryController.resetFilters();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ListenableBuilder(
+      listenable: _directoryController,
+      builder: (context, _) {
+        final forms = _directoryController.visibleForms;
+        final total = _directoryController.totalCount;
+
+        return SingleChildScrollView(
+          padding: AppSpacing.screenPadding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppConstants.maxContentWidth,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionHeader(
+                    title: 'Form Directory',
+                    subtitle:
+                        'Search, filter, and sort $total ready-to-use form checklists.',
+                    trailing: _directoryController.hasActiveFilters
+                        ? TextButton(
+                            onPressed: _resetAll,
+                            child: const Text('Reset'),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Search bar + Sort menu row
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: _directoryController.setSearchQuery,
+                          decoration: InputDecoration(
+                            hintText: 'Search forms, tags, or documents...',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon:
+                                _directoryController.searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        tooltip: 'Clear search',
+                                        icon: const Icon(Icons.close_rounded),
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          _directoryController
+                                              .setSearchQuery('');
+                                        },
+                                      )
+                                    : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      PopupMenuButton<DirectorySortOption>(
+                        tooltip: 'Sort forms',
+                        initialValue: _directoryController.sortOption,
+                        onSelected: _directoryController.setSortOption,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                        itemBuilder: (context) => DirectorySortOption.values
+                            .map(
+                              (option) => PopupMenuItem<DirectorySortOption>(
+                                value: option,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      option == _directoryController.sortOption
+                                          ? Icons.check_rounded
+                                          : Icons.sort_rounded,
+                                      size: 18,
+                                      color: option ==
+                                              _directoryController.sortOption
+                                          ? colorScheme.primary
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Text(option.displayName),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        child: Container(
+                          height: 50,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.cardTheme.color ?? colorScheme.surface,
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
+                            border:
+                                Border.all(color: colorScheme.outlineVariant),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.sort_rounded,
+                                size: 19,
+                                color: colorScheme.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Sort',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Scrollable category filter chips
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        FilterChip(
+                          label: Text('All ($total)'),
+                          selected:
+                              _directoryController.selectedCategoryId == null,
+                          onSelected: (_) =>
+                              _directoryController.setCategory(null),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        for (final cat in ServiceCategorySeed.categories) ...[
+                          FilterChip(
+                            avatar: Icon(
+                              cat.icon,
+                              size: 16,
+                              color:
+                                  _directoryController.selectedCategoryId ==
+                                          cat.id
+                                      ? colorScheme.primary
+                                      : colorScheme.onSurfaceVariant,
+                            ),
+                            label: Text(
+                              '${cat.title} (${_directoryController.countForCategory(cat.id)})',
+                            ),
+                            selected:
+                                _directoryController.selectedCategoryId ==
+                                    cat.id,
+                            onSelected: (_) =>
+                                _directoryController.setCategory(cat.id),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Results count & active sort pill
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Showing ${forms.length} of $total form${total == 1 ? '' : 's'}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Sorted by ${_directoryController.sortOption.displayName}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 2),
+
+                  // Cards grid or empty state
+                  if (forms.isEmpty)
+                    EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: 'No forms found',
+                      subtitle:
+                          'Try another keyword or clear your active category filter.',
+                      actionLabel: 'Reset Filters',
+                      onAction: _resetAll,
+                    )
+                  else
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth >= 680;
+                        if (!isWide) {
+                          return Column(
+                            children: [
+                              for (var i = 0; i < forms.length; i++) ...[
+                                DirectoryFormCard(
+                                  form: forms[i],
+                                  onTap: () {
+                                    final linked = widget.homeController
+                                        .findTemplateById(
+                                      forms[i].linkedTemplateId,
+                                    );
+                                    showDirectoryFormSheet(
+                                      context: context,
+                                      form: forms[i],
+                                      onStartWizard: linked != null
+                                          ? () =>
+                                              widget.onStartTemplate(linked)
+                                          : null,
+                                    );
+                                  },
+                                ),
+                                if (i < forms.length - 1)
+                                  const SizedBox(height: AppSpacing.sm + 2),
+                              ],
+                            ],
+                          );
+                        }
+
+                        final cardWidth =
+                            (constraints.maxWidth - AppSpacing.md) / 2;
+                        return Wrap(
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.md,
+                          children: forms.map((form) {
+                            return SizedBox(
+                              width: cardWidth,
+                              child: DirectoryFormCard(
+                                form: form,
+                                onTap: () {
+                                  final linked = widget.homeController
+                                      .findTemplateById(
+                                    form.linkedTemplateId,
+                                  );
+                                  showDirectoryFormSheet(
+                                    context: context,
+                                    form: form,
+                                    onStartWizard: linked != null
+                                        ? () => widget.onStartTemplate(linked)
+                                        : null,
+                                  );
+                                },
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
