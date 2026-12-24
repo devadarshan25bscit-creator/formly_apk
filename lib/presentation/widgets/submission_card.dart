@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/form_submission_entity.dart';
@@ -32,7 +33,7 @@ class SubmissionCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.compactCardPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -46,7 +47,7 @@ class SubmissionCard extends StatelessWidget {
                 child: Icon(
                   icon,
                   color: isDark
-                      ? Color.lerp(accent, Colors.white, 0.35)
+                      ? Color.lerp(accent, Colors.white, 0.62)
                       : accent,
                   size: 22,
                 ),

@@ -108,7 +108,7 @@ class StepProgressHeader extends StatelessWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isActive
-                                  ? Colors.white
+                                  ? colorScheme.onPrimary
                                   : colorScheme.onSurfaceVariant,
                             ),
                           ),
@@ -119,7 +119,7 @@ class StepProgressHeader extends StatelessWidget {
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: isActive
-                                ? Colors.white
+                                ? colorScheme.onPrimary
                                 : isCompleted
                                     ? accentColor
                                     : colorScheme.onSurfaceVariant,

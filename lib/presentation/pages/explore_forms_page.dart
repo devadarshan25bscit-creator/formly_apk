@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../domain/entities/form_template_entity.dart';
@@ -30,7 +32,7 @@ class ExploreFormsPage extends StatelessWidget {
       onRefresh: controller.refreshSubmissions,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: AppSpacing.screenPadding,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -44,12 +46,12 @@ class ExploreFormsPage extends StatelessWidget {
                   submissionCount: controller.submissions.length,
                   onViewHistory: onOpenHistory,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.xl),
                 SectionHeader(
                   title: 'Form Wizards',
                   subtitle: 'Pick a guided workflow with live validation.',
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.sm),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -167,21 +169,32 @@ class _HeroBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? const [Color(0xFF312E81), Color(0xFF134E4A)]
-              : [colorScheme.primary, const Color(0xFF0D9488)],
+              ? const [Color(0xFF10203A), Color(0xFF1B355C)]
+              : const [AppColors.navyDeep, AppColors.navyMedium],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : Colors.transparent,
+        ),
+        boxShadow: isDark
+            ? const []
+            : const [
+                BoxShadow(
+                  color: Color(0x260F2547),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

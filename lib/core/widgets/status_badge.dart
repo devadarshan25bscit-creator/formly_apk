@@ -16,8 +16,8 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = color.withValues(alpha: isDark ? 0.22 : 0.12);
-    final fgColor = isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
+    final bgColor = color.withValues(alpha: isDark ? 0.24 : 0.1);
+    final fgColor = isDark ? Color.lerp(color, Colors.white, 0.62)! : color;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

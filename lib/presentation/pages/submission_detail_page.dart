@@ -56,7 +56,9 @@ class SubmissionDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final accent = CategoryStyle.colorFor(submission.category);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final baseAccent = CategoryStyle.colorFor(submission.category);
+    final accent = isDark ? colorScheme.primary : baseAccent;
 
     return Scaffold(
       appBar: AppBar(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/form_template_entity.dart';
 
-/// Maps each [FormCategory] to its Material icon and accent color.
+/// Maps each [FormCategory] to its Material icon and navy-harmonized accent.
 class CategoryStyle {
   CategoryStyle._();
 

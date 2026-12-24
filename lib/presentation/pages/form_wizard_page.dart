@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/form_wizard_controller.dart';
@@ -102,7 +103,9 @@ class _FormWizardPageState extends State<FormWizardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = CategoryStyle.colorFor(widget.template.category);
+    final baseAccent = CategoryStyle.colorFor(widget.template.category);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? Theme.of(context).colorScheme.primary : baseAccent;
 
     return PopScope(
       canPop: false,
@@ -167,7 +170,12 @@ class _FormWizardPageState extends State<FormWizardPage> {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xl,
+                      AppSpacing.lg,
+                      AppSpacing.xl + AppSpacing.xxs,
+                    ),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
@@ -324,10 +332,15 @@ class _WizardBottomBar extends StatelessWidget {
                     onPressed: isSubmitting
                         ? null
                         : (isReviewStep ? onSubmit : onContinue),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accentColor,
-                      foregroundColor: Colors.white,
-                    ),
+                    style: Theme.of(context).brightness == Brightness.dark
+                        ? FilledButton.styleFrom(
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
+                          )
+                        : FilledButton.styleFrom(
+                            backgroundColor: accentColor,
+                            foregroundColor: Colors.white,
+                          ),
                     icon: isSubmitting
                         ? const SizedBox(
                             width: 18,

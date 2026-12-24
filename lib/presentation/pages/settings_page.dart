@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/section_header.dart';
 import '../controllers/home_controller.dart';
@@ -59,7 +60,7 @@ class SettingsPage extends StatelessWidget {
     final count = homeController.submissions.length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: AppSpacing.screenPadding,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -75,7 +76,7 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: 20),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: AppSpacing.cardPadding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -188,7 +189,7 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       const _InfoRow(
                         label: 'Design System',
-                        value: 'Material 3 (Light & Dark)',
+                        value: 'Material 3 · Navy, White & Light Grey · Poppins',
                       ),
                     ],
                   ),

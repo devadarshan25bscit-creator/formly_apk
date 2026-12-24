@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/form_template_entity.dart';
 import 'category_style.dart';
@@ -30,7 +31,7 @@ class FormTemplateCard extends StatelessWidget {
       child: InkWell(
         onTap: onStart,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: AppSpacing.cardPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -47,7 +48,7 @@ class FormTemplateCard extends StatelessWidget {
                     child: Icon(
                       icon,
                       color: isDark
-                          ? Color.lerp(accent, Colors.white, 0.35)
+                          ? Color.lerp(accent, Colors.white, 0.62)
                           : accent,
                       size: 24,
                     ),
@@ -118,10 +119,15 @@ class FormTemplateCard extends StatelessWidget {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: onStart,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: accent,
-                        foregroundColor: Colors.white,
-                      ),
+                      style: isDark
+                          ? FilledButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                            )
+                          : FilledButton.styleFrom(
+                              backgroundColor: accent,
+                              foregroundColor: Colors.white,
+                            ),
                       icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                       label: const Text('Start Wizard'),
                     ),
