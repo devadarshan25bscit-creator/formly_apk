@@ -2,10 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formly/app.dart';
 import 'package:formly/di/service_locator.dart';
+import 'package:formly/presentation/widgets/formly_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('Splash screen shows logo and tagline then opens Explore',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    expect(find.byType(FormlyLogo), findsOneWidget);
+    expect(find.text('Formly'), findsOneWidget);
+    expect(find.text('forms made simple'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Form Wizards'), findsOneWidget);
+  });
+
   testWidgets('Formly renders wizards, switches tabs, and validates step 1',
       (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;

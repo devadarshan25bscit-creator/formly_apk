@@ -8,6 +8,7 @@ import '../../core/widgets/section_header.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/form_template_card.dart';
+import '../widgets/formly_logo.dart';
 
 /// Landing tab showcasing available multi-step form wizards and quick stats.
 class ExploreFormsPage extends StatelessWidget {
@@ -201,18 +202,7 @@ class _HeroBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.dynamic_form_rounded,
-                  color: Colors.white,
-                  size: 26,
-                ),
-              ),
+              const FormlyLogo(size: 48, inverted: true),
               const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

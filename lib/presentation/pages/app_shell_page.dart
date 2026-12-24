@@ -5,6 +5,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/home_controller.dart';
+import '../widgets/formly_logo.dart';
 import 'explore_forms_page.dart';
 import 'form_wizard_page.dart';
 import 'history_page.dart';
@@ -168,20 +169,9 @@ class _AppShellPageState extends State<AppShellPage> {
                       onDestinationSelected: (index) {
                         setState(() => _selectedIndex = index);
                       },
-                      leading: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            Icons.dynamic_form_rounded,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
+                      leading: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: FormlyLogo(size: 44),
                       ),
                       trailing: Expanded(
                         child: Align(

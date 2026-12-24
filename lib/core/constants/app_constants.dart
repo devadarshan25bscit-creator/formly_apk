@@ -3,7 +3,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'Formly';
-  static const String appTagline = 'Dynamic multi-step forms, built clean';
+  static const String appTagline = 'forms made simple';
   static const String appVersion = '1.0.0';
 
   // Local storage keys
