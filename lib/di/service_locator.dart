@@ -14,6 +14,7 @@ import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
+import '../presentation/controllers/search_history_controller.dart';
 
 /// Simple dependency injection container wiring Clean Architecture layers.
 class ServiceLocator {
@@ -21,6 +22,7 @@ class ServiceLocator {
     required this.themeController,
     required this.onboardingController,
     required this.authController,
+    required this.searchHistoryController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -34,6 +36,7 @@ class ServiceLocator {
   final ThemeController themeController;
   final OnboardingController onboardingController;
   final AuthController authController;
+  final SearchHistoryController searchHistoryController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -55,6 +58,9 @@ class ServiceLocator {
 
     final authController = AuthController(prefs: sharedPrefs);
     await authController.load();
+
+    final searchHistoryController = SearchHistoryController(prefs: sharedPrefs);
+    await searchHistoryController.load();
 
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
@@ -81,6 +87,7 @@ class ServiceLocator {
       themeController: themeController,
       onboardingController: onboardingController,
       authController: authController,
+      searchHistoryController: searchHistoryController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

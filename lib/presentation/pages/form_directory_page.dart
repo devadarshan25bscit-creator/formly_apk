@@ -8,17 +8,22 @@ import '../../data/datasources/service_category_seed.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/directory_controller.dart';
 import '../controllers/home_controller.dart';
+import '../controllers/search_history_controller.dart';
 import '../widgets/directory_form_card.dart';
+import '../widgets/smart_search_panel.dart';
 
-/// Searchable Form Directory with clean cards, category filters, and sorting.
+/// Searchable Form Directory with smart multi-field ranking, live suggestions,
+/// persisted recent search history, category filters, and sorting.
 class FormDirectoryPage extends StatefulWidget {
   const FormDirectoryPage({
     super.key,
     required this.homeController,
+    required this.searchHistoryController,
     required this.onStartTemplate,
   });
 
   final HomeController homeController;
+  final SearchHistoryController searchHistoryController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
 
   @override
@@ -28,9 +33,26 @@ class FormDirectoryPage extends StatefulWidget {
 class _FormDirectoryPageState extends State<FormDirectoryPage> {
   final DirectoryController _directoryController = DirectoryController();
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  bool _showSearchPanel = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (!mounted) return;
+    setState(() {
+      _showSearchPanel = _searchFocusNode.hasFocus;
+    });
+  }
 
   @override
   void dispose() {
+    _searchFocusNode.removeListener(_onFocusChange);
+    _searchFocusNode.dispose();
     _searchController.dispose();
     _directoryController.dispose();
     super.dispose();
@@ -41,16 +63,53 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
     _directoryController.resetFilters();
   }
 
+  Future<void> _submitQuery(String value) async {
+    final cleaned = value.trim();
+    _directoryController.setSearchQuery(cleaned);
+    if (cleaned.length >= 2) {
+      await widget.searchHistoryController.addQuery(cleaned);
+    }
+    _searchFocusNode.unfocus();
+  }
+
+  Future<void> _applyQueryFromPanel(String query) async {
+    _searchController.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    _directoryController.setSearchQuery(query);
+    await widget.searchHistoryController.addQuery(query);
+    _searchFocusNode.unfocus();
+  }
+
+  Future<void> _applySuggestion(SearchSuggestion suggestion) async {
+    if (suggestion.type == SearchSuggestionType.category &&
+        suggestion.categoryId != null) {
+      _searchController.clear();
+      _directoryController.setSearchQuery('');
+      _directoryController.setCategory(suggestion.categoryId);
+      await widget.searchHistoryController.addQuery(suggestion.label);
+      _searchFocusNode.unfocus();
+      return;
+    }
+    await _applyQueryFromPanel(suggestion.label);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return ListenableBuilder(
-      listenable: _directoryController,
+      listenable: Listenable.merge([
+        _directoryController,
+        widget.searchHistoryController,
+      ]),
       builder: (context, _) {
         final forms = _directoryController.visibleForms;
         final total = _directoryController.totalCount;
+        final query = _directoryController.searchQuery;
+        final suggestions = _directoryController.getSuggestions(query);
 
         return SingleChildScrollView(
           padding: AppSpacing.screenPadding,
@@ -65,7 +124,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                   SectionHeader(
                     title: 'Form Directory',
                     subtitle:
-                        'Search, filter, and sort $total ready-to-use form checklists.',
+                        'Smart search across $total forms by name, keyword, or category.',
                     trailing: _directoryController.hasActiveFilters
                         ? TextButton(
                             onPressed: _resetAll,
@@ -81,22 +140,28 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                       Expanded(
                         child: TextField(
                           controller: _searchController,
-                          onChanged: _directoryController.setSearchQuery,
+                          focusNode: _searchFocusNode,
+                          textInputAction: TextInputAction.search,
+                          onSubmitted: _submitQuery,
+                          onChanged: (value) {
+                            _directoryController.setSearchQuery(value);
+                            if (!_showSearchPanel) {
+                              setState(() => _showSearchPanel = true);
+                            }
+                          },
                           decoration: InputDecoration(
-                            hintText: 'Search forms, tags, or documents...',
+                            hintText: 'Search forms, keywords, or categories...',
                             prefixIcon: const Icon(Icons.search_rounded),
-                            suffixIcon:
-                                _directoryController.searchQuery.isNotEmpty
-                                    ? IconButton(
-                                        tooltip: 'Clear search',
-                                        icon: const Icon(Icons.close_rounded),
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          _directoryController
-                                              .setSearchQuery('');
-                                        },
-                                      )
-                                    : null,
+                            suffixIcon: query.isNotEmpty
+                                ? IconButton(
+                                    tooltip: 'Clear search',
+                                    icon: const Icon(Icons.close_rounded),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      _directoryController.setSearchQuery('');
+                                    },
+                                  )
+                                : null,
                           ),
                         ),
                       ),
@@ -165,6 +230,34 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                       ),
                     ],
                   ),
+
+                  // Animated smart suggestions / recent search history panel
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: _showSearchPanel
+                        ? Padding(
+                            padding:
+                                const EdgeInsets.only(top: AppSpacing.sm),
+                            child: SmartSearchPanel(
+                              query: query,
+                              suggestions: suggestions,
+                              recentQueries: widget
+                                  .searchHistoryController.recentQueries,
+                              onSelectSuggestion: _applySuggestion,
+                              onSelectQuery: _applyQueryFromPanel,
+                              onRemoveRecent: (term) {
+                                widget.searchHistoryController
+                                    .removeQuery(term);
+                              },
+                              onClearRecent: () {
+                                widget.searchHistoryController.clearAll();
+                              },
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+
                   const SizedBox(height: AppSpacing.md),
 
                   // Scrollable category filter chips
@@ -219,7 +312,11 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                         ),
                       ),
                       Text(
-                        'Sorted by ${_directoryController.sortOption.displayName}',
+                        query.trim().isNotEmpty &&
+                                _directoryController.sortOption ==
+                                    DirectorySortOption.popular
+                            ? 'Sorted by Best Match'
+                            : 'Sorted by ${_directoryController.sortOption.displayName}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -235,7 +332,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                       icon: Icons.search_off_rounded,
                       title: 'No forms found',
                       subtitle:
-                          'Try another keyword or clear your active category filter.',
+                          'Try another keyword, form name, or clear your active category filter.',
                       actionLabel: 'Reset Filters',
                       onAction: _resetAll,
                     )
@@ -250,6 +347,10 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                                 DirectoryFormCard(
                                   form: forms[i],
                                   onTap: () {
+                                    if (query.trim().length >= 2) {
+                                      widget.searchHistoryController
+                                          .addQuery(query);
+                                    }
                                     final linked = widget.homeController
                                         .findTemplateById(
                                       forms[i].linkedTemplateId,
@@ -282,6 +383,10 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                               child: DirectoryFormCard(
                                 form: form,
                                 onTap: () {
+                                  if (query.trim().length >= 2) {
+                                    widget.searchHistoryController
+                                        .addQuery(query);
+                                  }
                                   final linked = widget.homeController
                                       .findTemplateById(
                                     form.linkedTemplateId,

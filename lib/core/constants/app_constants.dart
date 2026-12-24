@@ -13,6 +13,7 @@ class AppConstants {
       'formly_onboarding_completed_v1';
   static const String authSessionStorageKey = 'formly_auth_session_v1';
   static const String authUsersStorageKey = 'formly_auth_users_v1';
+  static const String recentSearchesStorageKey = 'formly_recent_searches_v1';
 
   // Responsive layout breakpoints
   static const double wideBreakpoint = 840;

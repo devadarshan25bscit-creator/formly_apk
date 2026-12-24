@@ -6,6 +6,7 @@ import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
+import '../controllers/search_history_controller.dart';
 import '../widgets/formly_logo.dart';
 import 'explore_forms_page.dart';
 import 'form_directory_page.dart';
@@ -21,12 +22,14 @@ class AppShellPage extends StatefulWidget {
     required this.homeController,
     required this.themeController,
     required this.authController,
+    required this.searchHistoryController,
     required this.onSignedOut,
   });
 
   final HomeController homeController;
   final ThemeController themeController;
   final AuthController authController;
+  final SearchHistoryController searchHistoryController;
   final VoidCallback onSignedOut;
 
   @override
@@ -103,6 +106,7 @@ class _AppShellPageState extends State<AppShellPage> {
             ),
             FormDirectoryPage(
               homeController: widget.homeController,
+              searchHistoryController: widget.searchHistoryController,
               onStartTemplate: _openWizard,
             ),
             HistoryPage(

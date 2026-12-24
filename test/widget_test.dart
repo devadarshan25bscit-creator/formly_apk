@@ -191,6 +191,22 @@ void main() {
     expect(find.text('Aadhaar Address Update'), findsOneWidget);
     expect(find.text('PAN Card Application'), findsOneWidget);
 
+    // Smart search suggestions & recent history
+    final dirSearch = find.descendant(
+      of: find.byType(IndexedStack),
+      matching: find.byType(TextField),
+    );
+    await tester.tap(dirSearch);
+    await tester.pumpAndSettle();
+    expect(find.text('Popular Keywords'), findsOneWidget);
+
+    await tester.enterText(dirSearch, 'schol');
+    await tester.pumpAndSettle();
+    expect(find.text('Suggestions'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(locator.searchHistoryController.recentQueries, contains('schol'));
+
     // Switch to Settings tab and change theme mode to Dark
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

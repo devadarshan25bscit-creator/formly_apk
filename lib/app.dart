@@ -30,6 +30,7 @@ class _FormlyAppState extends State<FormlyApp> {
       homeController: widget.locator.homeController,
       themeController: widget.locator.themeController,
       authController: widget.locator.authController,
+      searchHistoryController: widget.locator.searchHistoryController,
       onSignedOut: _goToLogin,
     );
   }
