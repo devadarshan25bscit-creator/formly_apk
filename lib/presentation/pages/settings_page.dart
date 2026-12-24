@@ -4,6 +4,8 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/section_header.dart';
+import '../../core/widgets/status_badge.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
 import 'onboarding_page.dart';
 
@@ -13,10 +15,14 @@ class SettingsPage extends StatelessWidget {
     super.key,
     required this.themeController,
     required this.homeController,
+    required this.authController,
+    required this.onSignedOut,
   });
 
   final ThemeController themeController;
   final HomeController homeController;
+  final AuthController authController;
+  final VoidCallback onSignedOut;
 
   Future<void> _confirmClearAll(BuildContext context) async {
     final count = homeController.submissions.length;
@@ -72,9 +78,85 @@ class SettingsPage extends StatelessWidget {
             children: [
               const SectionHeader(
                 title: 'Settings',
-                subtitle: 'Customize appearance and manage offline storage.',
+                subtitle: 'Manage your account, appearance, and offline storage.',
               ),
               const SizedBox(height: 20),
+              ListenableBuilder(
+                listenable: authController,
+                builder: (context, _) {
+                  final user = authController.currentUser;
+                  final isGuest = user?.isGuest ?? true;
+                  return Card(
+                    child: Padding(
+                      padding: AppSpacing.cardPadding,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 22,
+                                backgroundColor: colorScheme.primaryContainer,
+                                child: Text(
+                                  user?.initials ?? 'G',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      user?.fullName ?? 'Guest',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
+                                    Text(
+                                      isGuest
+                                          ? 'Browsing locally without an account'
+                                          : user!.email,
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              StatusBadge(
+                                label: isGuest ? 'Guest' : 'Signed In',
+                                color: isGuest
+                                    ? colorScheme.secondary
+                                    : colorScheme.primary,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              await authController.signOut();
+                              onSignedOut();
+                            },
+                            icon: Icon(
+                              isGuest
+                                  ? Icons.login_rounded
+                                  : Icons.logout_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              isGuest ? 'Sign In or Create Account' : 'Sign Out',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
               Card(
                 child: Padding(
                   padding: AppSpacing.cardPadding,

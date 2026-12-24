@@ -11,6 +11,7 @@ import '../domain/usecases/delete_submission.dart';
 import '../domain/usecases/get_form_templates.dart';
 import '../domain/usecases/get_submissions.dart';
 import '../domain/usecases/save_submission.dart';
+import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
 
@@ -19,6 +20,7 @@ class ServiceLocator {
   ServiceLocator({
     required this.themeController,
     required this.onboardingController,
+    required this.authController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -31,6 +33,7 @@ class ServiceLocator {
 
   final ThemeController themeController;
   final OnboardingController onboardingController;
+  final AuthController authController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -49,6 +52,9 @@ class ServiceLocator {
 
     final onboardingController = OnboardingController(prefs: sharedPrefs);
     await onboardingController.load();
+
+    final authController = AuthController(prefs: sharedPrefs);
+    await authController.load();
 
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
@@ -74,6 +80,7 @@ class ServiceLocator {
     return ServiceLocator(
       themeController: themeController,
       onboardingController: onboardingController,
+      authController: authController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

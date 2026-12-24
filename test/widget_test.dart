@@ -1,15 +1,30 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formly/app.dart';
 import 'package:formly/core/constants/app_constants.dart';
 import 'package:formly/di/service_locator.dart';
+import 'package:formly/domain/entities/auth_user_entity.dart';
 import 'package:formly/presentation/widgets/formly_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+String _encodedGuestSession() {
+  return jsonEncode(
+    AuthUserEntity(
+      id: 'guest_test',
+      fullName: 'Guest',
+      email: 'guest@local.formly',
+      isGuest: true,
+      createdAt: DateTime(2026, 12, 24),
+    ).toJson(),
+  );
+}
+
 void main() {
   testWidgets(
-      'Splash transitions to 3-screen onboarding on first launch and saves completion',
+      'Splash transitions through 3 onboarding slides into Login on first launch',
       (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
@@ -24,28 +39,25 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    // Slide 1: Form Discovery
+    // Slide 1 -> 2 -> 3
     expect(find.text('Form Discovery'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // Slide 2: Document Requirements
     expect(find.text('Document Requirements'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    // Slide 3: Step-by-Step Guidance
     expect(find.text('Step-by-Step Guidance'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
     expect(locator.onboardingController.hasCompleted, isTrue);
-    expect(find.text('Form Wizards'), findsOneWidget);
+    expect(find.text('Log in to Formly'), findsOneWidget);
   });
 
-  testWidgets('Onboarding Skip jumps straight to Explore', (tester) async {
+  testWidgets('Onboarding Skip navigates straight to Login screen',
+      (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     final locator = await ServiceLocator.create();
@@ -53,15 +65,15 @@ void main() {
     await tester.pumpWidget(FormlyApp(locator: locator));
     await tester.pumpAndSettle();
 
-    expect(find.text('Form Discovery'), findsOneWidget);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
     expect(locator.onboardingController.hasCompleted, isTrue);
-    expect(find.text('Form Wizards'), findsOneWidget);
+    expect(find.text('Log in to Formly'), findsOneWidget);
   });
 
-  testWidgets('Formly renders wizards, switches tabs, and validates step 1',
+  testWidgets(
+      'Login validation, Forgot Password, Sign Up, and Guest Access work cleanly',
       (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({
@@ -72,21 +84,70 @@ void main() {
     await tester.pumpWidget(FormlyApp(locator: locator));
     await tester.pumpAndSettle();
 
-    // Explore shows all three built-in wizards
-    expect(find.text('Form Wizards'), findsOneWidget);
+    // Empty Login triggers validation
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email address is required'), findsOneWidget);
+    expect(find.text('Password is required'), findsOneWidget);
+
+    // Forgot Password flow
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset password'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, 'alex@formly.app');
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check your email'), findsOneWidget);
+    await tester.tap(find.text('Return to Login'));
+    await tester.pumpAndSettle();
+
+    // Guest Access flow
+    await tester.ensureVisible(find.text('Continue as Guest'));
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore without signing up'), findsOneWidget);
+    await tester.ensureVisible(find.text('Enter as Guest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enter as Guest'));
+    await tester.pumpAndSettle();
+
+    expect(locator.authController.isGuest, isTrue);
+    expect(find.text('Popular Forms'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard shows greeting, search, quick actions, categories, popular forms, and recent guides',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    // All key dashboard sections are present
+    expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Popular Forms'), findsOneWidget);
+    expect(find.text('Recent Guides'), findsOneWidget);
     expect(find.text('Profile Setup'), findsOneWidget);
     expect(find.text('Product Feedback'), findsOneWidget);
     expect(find.text('Community Survey'), findsOneWidget);
 
-    // Filter to Feedback
-    await tester.tap(find.widgetWithText(FilterChip, 'Feedback'));
+    // Search filters Popular Forms live
+    await tester.enterText(find.byType(TextField).first, 'Survey');
     await tester.pumpAndSettle();
-    expect(find.text('Product Feedback'), findsOneWidget);
+    expect(find.text('Community Survey'), findsOneWidget);
     expect(find.text('Profile Setup'), findsNothing);
 
-    // Reset filter and open Profile Setup wizard
-    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    // Clear search
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
+    expect(find.text('Profile Setup'), findsOneWidget);
+
+    // Open Profile Setup wizard
     final profileCard = find.text('Profile Setup');
     await tester.ensureVisible(profileCard);
     await tester.pumpAndSettle();
@@ -106,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Switch to History tab
-    await tester.tap(find.text('History'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'History'));
     await tester.pumpAndSettle();
     expect(find.text('No submissions yet'), findsOneWidget);
 

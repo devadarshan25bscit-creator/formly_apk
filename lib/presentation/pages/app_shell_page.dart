@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/formly_logo.dart';
 import 'explore_forms_page.dart';
@@ -18,10 +19,14 @@ class AppShellPage extends StatefulWidget {
     super.key,
     required this.homeController,
     required this.themeController,
+    required this.authController,
+    required this.onSignedOut,
   });
 
   final HomeController homeController;
   final ThemeController themeController;
+  final AuthController authController;
+  final VoidCallback onSignedOut;
 
   @override
   State<AppShellPage> createState() => _AppShellPageState();
@@ -90,6 +95,7 @@ class _AppShellPageState extends State<AppShellPage> {
           children: [
             ExploreFormsPage(
               controller: widget.homeController,
+              authController: widget.authController,
               onStartTemplate: _openWizard,
               onOpenHistory: () => setState(() => _selectedIndex = 1),
             ),
@@ -101,6 +107,8 @@ class _AppShellPageState extends State<AppShellPage> {
             SettingsPage(
               themeController: widget.themeController,
               homeController: widget.homeController,
+              authController: widget.authController,
+              onSignedOut: widget.onSignedOut,
             ),
           ],
         );

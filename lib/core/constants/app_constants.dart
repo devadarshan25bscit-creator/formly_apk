@@ -11,6 +11,8 @@ class AppConstants {
   static const String themeModeStorageKey = 'formly_theme_mode_v1';
   static const String onboardingCompletedStorageKey =
       'formly_onboarding_completed_v1';
+  static const String authSessionStorageKey = 'formly_auth_session_v1';
+  static const String authUsersStorageKey = 'formly_auth_users_v1';
 
   // Responsive layout breakpoints
   static const double wideBreakpoint = 840;
