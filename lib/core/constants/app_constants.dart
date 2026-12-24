@@ -9,6 +9,8 @@ class AppConstants {
   // Local storage keys
   static const String submissionsStorageKey = 'formly_submissions_v1';
   static const String themeModeStorageKey = 'formly_theme_mode_v1';
+  static const String onboardingCompletedStorageKey =
+      'formly_onboarding_completed_v1';
 
   // Responsive layout breakpoints
   static const double wideBreakpoint = 840;

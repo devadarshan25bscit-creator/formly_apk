@@ -5,6 +5,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/section_header.dart';
 import '../controllers/home_controller.dart';
+import 'onboarding_page.dart';
 
 /// Application settings: theme preference, local storage, and app info.
 class SettingsPage extends StatelessWidget {
@@ -190,6 +191,20 @@ class SettingsPage extends StatelessWidget {
                       const _InfoRow(
                         label: 'Design System',
                         value: 'Material 3 · Navy, White & Light Grey · Poppins',
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => OnboardingPage(
+                                onComplete: () async {},
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.slideshow_rounded, size: 19),
+                        label: const Text('View Onboarding Tour'),
                       ),
                     ],
                   ),
