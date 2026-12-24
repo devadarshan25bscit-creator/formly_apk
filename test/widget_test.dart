@@ -184,12 +184,26 @@ void main() {
     expect(find.text('Showing 12 of 12 forms'), findsOneWidget);
     expect(find.text('Sort'), findsOneWidget);
 
-    // Filter to Identity
+    // Filter to Identity and open detailed form page
     await tester.tap(find.widgetWithText(FilterChip, 'Identity (2)'));
     await tester.pumpAndSettle();
     expect(find.text('Showing 2 of 12 forms'), findsOneWidget);
     expect(find.text('Aadhaar Address Update'), findsOneWidget);
     expect(find.text('PAN Card Application'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Aadhaar Address Update'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aadhaar Address Update'));
+    await tester.pumpAndSettle();
+    expect(find.text('Purpose'), findsOneWidget);
+    expect(find.text('Eligibility'), findsOneWidget);
+    expect(find.text('Required Documents'), findsOneWidget);
+    expect(find.text('Fees & Processing'), findsOneWidget);
+    expect(find.text('Instructions'), findsOneWidget);
+    expect(find.text('Official Links'), findsOneWidget);
+    expect(find.text('0 / 3 ready'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Smart search suggestions & recent history
     final dirSearch = find.descendant(

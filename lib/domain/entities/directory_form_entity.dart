@@ -15,6 +15,19 @@ extension FormDifficultyLabel on FormDifficulty {
       };
 }
 
+/// Official reference or application portal link for a directory form.
+class OfficialLinkEntity {
+  const OfficialLinkEntity({
+    required this.label,
+    required this.url,
+    this.note,
+  });
+
+  final String label;
+  final String url;
+  final String? note;
+}
+
 /// Domain entity representing an entry in the searchable Form Directory.
 class DirectoryFormEntity {
   const DirectoryFormEntity({
@@ -31,6 +44,13 @@ class DirectoryFormEntity {
     required this.stepCount,
     required this.requiredDocuments,
     required this.linkedTemplateId,
+    required this.purpose,
+    required this.eligibility,
+    required this.feeAmount,
+    required this.feeNote,
+    required this.processingTime,
+    required this.instructions,
+    required this.officialLinks,
     this.tags = const [],
   });
 
@@ -47,6 +67,13 @@ class DirectoryFormEntity {
   final int stepCount;
   final List<String> requiredDocuments;
   final String linkedTemplateId;
+  final String purpose;
+  final List<String> eligibility;
+  final String feeAmount;
+  final String feeNote;
+  final String processingTime;
+  final List<String> instructions;
+  final List<OfficialLinkEntity> officialLinks;
   final List<String> tags;
 
   bool get isPopular => popularityScore >= 90;

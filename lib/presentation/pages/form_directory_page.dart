@@ -5,12 +5,14 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../data/datasources/service_category_seed.dart';
+import '../../domain/entities/directory_form_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/directory_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/directory_form_card.dart';
 import '../widgets/smart_search_panel.dart';
+import 'form_detail_page.dart';
 
 /// Searchable Form Directory with smart multi-field ranking, live suggestions,
 /// persisted recent search history, category filters, and sorting.
@@ -63,6 +65,25 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
     _directoryController.resetFilters();
   }
 
+  void _openFormDetail(DirectoryFormEntity form) {
+    final query = _directoryController.searchQuery.trim();
+    if (query.length >= 2) {
+      widget.searchHistoryController.addQuery(query);
+    }
+    final linked = widget.homeController.findTemplateById(
+      form.linkedTemplateId,
+    );
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => FormDetailPage(
+          form: form,
+          onStartWizard: linked != null
+              ? () => widget.onStartTemplate(linked)
+              : null,
+        ),
+      ),
+    );
+  }
   Future<void> _submitQuery(String value) async {
     final cleaned = value.trim();
     _directoryController.setSearchQuery(cleaned);
@@ -346,24 +367,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                               for (var i = 0; i < forms.length; i++) ...[
                                 DirectoryFormCard(
                                   form: forms[i],
-                                  onTap: () {
-                                    if (query.trim().length >= 2) {
-                                      widget.searchHistoryController
-                                          .addQuery(query);
-                                    }
-                                    final linked = widget.homeController
-                                        .findTemplateById(
-                                      forms[i].linkedTemplateId,
-                                    );
-                                    showDirectoryFormSheet(
-                                      context: context,
-                                      form: forms[i],
-                                      onStartWizard: linked != null
-                                          ? () =>
-                                              widget.onStartTemplate(linked)
-                                          : null,
-                                    );
-                                  },
+                                  onTap: () => _openFormDetail(forms[i]),
                                 ),
                                 if (i < forms.length - 1)
                                   const SizedBox(height: AppSpacing.sm + 2),
@@ -382,23 +386,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                               width: cardWidth,
                               child: DirectoryFormCard(
                                 form: form,
-                                onTap: () {
-                                  if (query.trim().length >= 2) {
-                                    widget.searchHistoryController
-                                        .addQuery(query);
-                                  }
-                                  final linked = widget.homeController
-                                      .findTemplateById(
-                                    form.linkedTemplateId,
-                                  );
-                                  showDirectoryFormSheet(
-                                    context: context,
-                                    form: form,
-                                    onStartWizard: linked != null
-                                        ? () => widget.onStartTemplate(linked)
-                                        : null,
-                                  );
-                                },
+                                onTap: () => _openFormDetail(form),
                               ),
                             );
                           }).toList(),
