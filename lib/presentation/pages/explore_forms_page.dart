@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../data/datasources/form_guide_seed.dart';
+import '../../data/datasources/service_category_seed.dart';
 import '../../domain/entities/form_guide_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
+import '../../domain/entities/service_category_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
-import '../widgets/category_style.dart';
 import '../widgets/dashboard_greeting_header.dart';
 import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/form_template_card.dart';
 import '../widgets/guide_card.dart';
+import '../widgets/service_category_card.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
 /// popular forms, and recent preparation guides.
@@ -39,6 +40,7 @@ class ExploreFormsPage extends StatefulWidget {
 class _ExploreFormsPageState extends State<ExploreFormsPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String? _selectedServiceCategoryId;
 
   @override
   void dispose() {
@@ -48,8 +50,21 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
 
   void _clearFilters() {
     _searchController.clear();
-    setState(() => _searchQuery = '');
+    setState(() {
+      _searchQuery = '';
+      _selectedServiceCategoryId = null;
+    });
     widget.controller.setExploreFilter(null);
+  }
+
+  List<ServiceCategoryEntity> _visibleServiceCategories() {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return ServiceCategorySeed.categories;
+    return ServiceCategorySeed.categories.where((category) {
+      return category.title.toLowerCase().contains(query) ||
+          category.subtitle.toLowerCase().contains(query) ||
+          category.commonForms.any((f) => f.toLowerCase().contains(query));
+    }).toList();
   }
 
   List<FormTemplateEntity> _visibleTemplates() {
@@ -89,6 +104,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
     final controller = widget.controller;
     final templates = _visibleTemplates();
     final guides = _visibleGuides();
+    final serviceCategories = _visibleServiceCategories();
 
     return RefreshIndicator(
       onRefresh: controller.refreshSubmissions,
@@ -173,39 +189,83 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
 
-                // 4. Categories
-                const SectionHeader(
+                // 4. Service Categories (6 attractive cards)
+                SectionHeader(
                   title: 'Categories',
-                  subtitle: 'Filter forms and guides by topic.',
+                  subtitle: 'Browse Identity, Education, Income, Residence & more.',
+                  trailing: _selectedServiceCategoryId != null
+                      ? TextButton(
+                          onPressed: () {
+                            setState(() => _selectedServiceCategoryId = null);
+                          },
+                          child: const Text('Clear'),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _CategoryTile(
-                        label: 'All',
-                        icon: Icons.grid_view_rounded,
-                        count: controller.templates.length,
-                        selected: controller.exploreFilter == null,
-                        onTap: () => controller.setExploreFilter(null),
+                if (serviceCategories.isEmpty)
+                  Card(
+                    child: Padding(
+                      padding: AppSpacing.compactCardPadding,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.category_outlined,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              'No service categories match "$_searchQuery".',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      for (final category in FormCategory.values) ...[
-                        _CategoryTile(
-                          label: category.displayName,
-                          icon: CategoryStyle.iconFor(category),
-                          count: controller.templates
-                              .where((t) => t.category == category)
-                              .length,
-                          selected: controller.exploreFilter == category,
-                          onTap: () => controller.setExploreFilter(category),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                    ],
+                    ),
+                  )
+                else
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 680 ? 3 : 2;
+                      final totalGap = AppSpacing.sm * (columns - 1);
+                      final tileWidth =
+                          (constraints.maxWidth - totalGap) / columns;
+
+                      return Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: serviceCategories.map((category) {
+                          final isSelected =
+                              _selectedServiceCategoryId == category.id;
+                          return SizedBox(
+                            width: tileWidth,
+                            child: ServiceCategoryCard(
+                              category: category,
+                              selected: isSelected,
+                              onTap: () {
+                                setState(() {
+                                  _selectedServiceCategoryId = category.id;
+                                });
+                                final linked = controller.findTemplateById(
+                                  category.linkedTemplateId,
+                                );
+                                showServiceCategorySheet(
+                                  context: context,
+                                  category: category,
+                                  onStartRelatedWizard: linked != null
+                                      ? () => widget.onStartTemplate(linked)
+                                      : null,
+                                );
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
                   ),
-                ),
                 const SizedBox(height: AppSpacing.xl),
 
                 // 5. Popular Forms
@@ -221,6 +281,29 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: const Text('All'),
+                        selected: controller.exploreFilter == null,
+                        onSelected: (_) => controller.setExploreFilter(null),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      for (final category in FormCategory.values) ...[
+                        FilterChip(
+                          label: Text(category.displayName),
+                          selected: controller.exploreFilter == category,
+                          onSelected: (_) =>
+                              controller.setExploreFilter(category),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 if (controller.errorMessage != null)
                   Card(
                     color: colorScheme.errorContainer,
@@ -333,95 +416,6 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                   ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.label,
-    required this.icon,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    final bgColor = selected
-        ? colorScheme.primary
-        : (isDark ? AppColors.darkCard : AppColors.white);
-    final fgColor = selected ? colorScheme.onPrimary : colorScheme.onSurface;
-    final subColor = selected
-        ? colorScheme.onPrimary.withValues(alpha: 0.8)
-        : colorScheme.onSurfaceVariant;
-    final borderColor = selected
-        ? colorScheme.primary
-        : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
-
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: borderColor),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? colorScheme.onPrimary : colorScheme.primary,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: fgColor,
-                  fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? colorScheme.onPrimary.withValues(alpha: 0.18)
-                      : colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: subColor,
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

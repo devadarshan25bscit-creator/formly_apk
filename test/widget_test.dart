@@ -127,9 +127,15 @@ void main() {
     await tester.pumpWidget(FormlyApp(locator: locator));
     await tester.pumpAndSettle();
 
-    // All key dashboard sections are present
+    // All key dashboard sections and 6 service category cards are present
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Identity'), findsOneWidget);
+    expect(find.text('Education'), findsOneWidget);
+    expect(find.text('Income'), findsOneWidget);
+    expect(find.text('Residence'), findsOneWidget);
+    expect(find.text('Employment'), findsOneWidget);
+    expect(find.text('Government Schemes'), findsOneWidget);
     expect(find.text('Popular Forms'), findsOneWidget);
     expect(find.text('Recent Guides'), findsOneWidget);
     expect(find.text('Profile Setup'), findsOneWidget);
