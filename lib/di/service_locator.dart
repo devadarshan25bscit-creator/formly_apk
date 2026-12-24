@@ -12,6 +12,7 @@ import '../domain/usecases/get_form_templates.dart';
 import '../domain/usecases/get_submissions.dart';
 import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
+import '../presentation/controllers/guide_progress_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
 import '../presentation/controllers/search_history_controller.dart';
@@ -23,6 +24,7 @@ class ServiceLocator {
     required this.onboardingController,
     required this.authController,
     required this.searchHistoryController,
+    required this.guideProgressController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -37,6 +39,7 @@ class ServiceLocator {
   final OnboardingController onboardingController;
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
+  final GuideProgressController guideProgressController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -61,6 +64,9 @@ class ServiceLocator {
 
     final searchHistoryController = SearchHistoryController(prefs: sharedPrefs);
     await searchHistoryController.load();
+
+    final guideProgressController = GuideProgressController(prefs: sharedPrefs);
+    await guideProgressController.load();
 
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
@@ -88,6 +94,7 @@ class ServiceLocator {
       onboardingController: onboardingController,
       authController: authController,
       searchHistoryController: searchHistoryController,
+      guideProgressController: guideProgressController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/directory_form_entity.dart';
+import '../controllers/guide_progress_controller.dart';
+import 'interactive_guide_page.dart';
 
 /// Full detailed guide page displaying Purpose, Eligibility, Required Documents
 /// (interactive checklist), Fees & Processing, Instructions, and Official Links.
@@ -13,10 +15,12 @@ class FormDetailPage extends StatefulWidget {
   const FormDetailPage({
     super.key,
     required this.form,
+    this.guideProgressController,
     this.onStartWizard,
   });
 
   final DirectoryFormEntity form;
+  final GuideProgressController? guideProgressController;
   final VoidCallback? onStartWizard;
 
   @override
@@ -32,6 +36,30 @@ class _FormDetailPageState extends State<FormDetailPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Copied link: ${link.label}'),
+      ),
+    );
+  }
+
+  void _openInteractiveGuide() {
+    final controller = widget.guideProgressController;
+    if (controller == null) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => InteractiveGuidePage(
+          guideId: widget.form.id,
+          title: widget.form.title,
+          categoryLabel: widget.form.categoryLabel,
+          steps: widget.form.instructions,
+          accentColor: widget.form.accentColor,
+          progressController: controller,
+          onStartWizard: widget.onStartWizard,
+          tips: const [
+            'Double-check spelling of names and ID numbers against your proof documents.',
+            'Keep scanned PDFs or images clear, well-lit, and within portal file limits.',
+            'Save your acknowledgement or reference number for tracking status later.',
+            'Keep digital copies safely stored on your device or DigiLocker.',
+          ],
+        ),
       ),
     );
   }
@@ -298,7 +326,27 @@ class _FormDetailPageState extends State<FormDetailPage> {
                         icon: Icons.format_list_numbered_rounded,
                         title: 'Instructions',
                         accent: accent,
+                        trailing: widget.guideProgressController != null
+                            ? ListenableBuilder(
+                                listenable: widget.guideProgressController!,
+                                builder: (context, _) {
+                                  final done = widget.guideProgressController!
+                                      .completedCount(
+                                    form.id,
+                                    form.instructions.length,
+                                  );
+                                  final total = form.instructions.length;
+                                  return StatusBadge(
+                                    label: '$done / $total done',
+                                    color: done == total
+                                        ? AppColors.success
+                                        : form.accentColor,
+                                  );
+                                },
+                              )
+                            : null,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (var i = 0; i < form.instructions.length; i++)
                               Padding(
@@ -340,6 +388,17 @@ class _FormDetailPageState extends State<FormDetailPage> {
                                   ],
                                 ),
                               ),
+                            if (widget.guideProgressController != null) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              OutlinedButton.icon(
+                                onPressed: _openInteractiveGuide,
+                                icon: const Icon(
+                                  Icons.play_circle_outline_rounded,
+                                  size: 19,
+                                ),
+                                label: const Text('Start Step-by-Step Guide'),
+                              ),
+                            ],
                           ],
                         ),
                       ),

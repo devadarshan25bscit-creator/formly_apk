@@ -5,6 +5,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/formly_logo.dart';
@@ -23,6 +24,7 @@ class AppShellPage extends StatefulWidget {
     required this.themeController,
     required this.authController,
     required this.searchHistoryController,
+    required this.guideProgressController,
     required this.onSignedOut,
   });
 
@@ -30,6 +32,7 @@ class AppShellPage extends StatefulWidget {
   final ThemeController themeController;
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
+  final GuideProgressController guideProgressController;
   final VoidCallback onSignedOut;
 
   @override
@@ -100,6 +103,7 @@ class _AppShellPageState extends State<AppShellPage> {
             ExploreFormsPage(
               controller: widget.homeController,
               authController: widget.authController,
+              guideProgressController: widget.guideProgressController,
               onStartTemplate: _openWizard,
               onOpenHistory: () => setState(() => _selectedIndex = 2),
               onOpenDirectory: () => setState(() => _selectedIndex = 1),
@@ -107,6 +111,7 @@ class _AppShellPageState extends State<AppShellPage> {
             FormDirectoryPage(
               homeController: widget.homeController,
               searchHistoryController: widget.searchHistoryController,
+              guideProgressController: widget.guideProgressController,
               onStartTemplate: _openWizard,
             ),
             HistoryPage(

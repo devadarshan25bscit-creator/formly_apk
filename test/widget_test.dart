@@ -202,6 +202,22 @@ void main() {
     expect(find.text('Instructions'), findsOneWidget);
     expect(find.text('Official Links'), findsOneWidget);
     expect(find.text('0 / 3 ready'), findsOneWidget);
+
+    // Launch interactive step-by-step guide from FormDetailPage
+    final guideBtn = find.text('Start Step-by-Step Guide');
+    await tester.ensureVisible(guideBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(guideBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 1 of 4'), findsOneWidget);
+    expect(find.text('All Steps Tracker'), findsOneWidget);
+    await tester.tap(find.text('Complete & Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 4'), findsOneWidget);
+    expect(find.text('1 / 4 done · 25%'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 

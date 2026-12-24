@@ -10,12 +10,15 @@ import '../../domain/entities/form_guide_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../../domain/entities/service_category_entity.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
+import '../widgets/category_style.dart';
 import '../widgets/dashboard_greeting_header.dart';
 import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/form_template_card.dart';
 import '../widgets/guide_card.dart';
 import '../widgets/service_category_card.dart';
+import 'interactive_guide_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
 /// popular forms, and recent preparation guides.
@@ -24,6 +27,7 @@ class ExploreFormsPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.authController,
+    this.guideProgressController,
     required this.onStartTemplate,
     required this.onOpenHistory,
     this.onOpenDirectory,
@@ -31,6 +35,7 @@ class ExploreFormsPage extends StatefulWidget {
 
   final HomeController controller;
   final AuthController authController;
+  final GuideProgressController? guideProgressController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
   final VoidCallback onOpenHistory;
   final VoidCallback? onOpenDirectory;
@@ -407,13 +412,35 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                           onTap: () {
                             final linked = controller
                                 .findTemplateById(guides[i].linkedTemplateId);
-                            showGuideDetailSheet(
-                              context: context,
-                              guide: guides[i],
-                              onStartLinkedForm: linked != null
-                                  ? () => widget.onStartTemplate(linked)
-                                  : null,
-                            );
+                            if (widget.guideProgressController != null) {
+                              Navigator.of(context).push<void>(
+                                MaterialPageRoute(
+                                  builder: (_) => InteractiveGuidePage(
+                                    guideId: guides[i].id,
+                                    title: guides[i].title,
+                                    categoryLabel:
+                                        guides[i].category.displayName,
+                                    steps: guides[i].checklist,
+                                    accentColor: CategoryStyle.colorFor(
+                                      guides[i].category,
+                                    ),
+                                    progressController:
+                                        widget.guideProgressController!,
+                                    onStartWizard: linked != null
+                                        ? () => widget.onStartTemplate(linked)
+                                        : null,
+                                  ),
+                                ),
+                              );
+                            } else {
+                              showGuideDetailSheet(
+                                context: context,
+                                guide: guides[i],
+                                onStartLinkedForm: linked != null
+                                    ? () => widget.onStartTemplate(linked)
+                                    : null,
+                              );
+                            }
                           },
                         ),
                         if (i < guides.length - 1)
