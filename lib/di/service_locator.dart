@@ -12,6 +12,7 @@ import '../domain/usecases/get_form_templates.dart';
 import '../domain/usecases/get_submissions.dart';
 import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
+import '../presentation/controllers/document_checklist_controller.dart';
 import '../presentation/controllers/guide_progress_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
@@ -25,6 +26,7 @@ class ServiceLocator {
     required this.authController,
     required this.searchHistoryController,
     required this.guideProgressController,
+    required this.checklistController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -40,6 +42,7 @@ class ServiceLocator {
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
+  final DocumentChecklistController checklistController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -68,6 +71,10 @@ class ServiceLocator {
     final guideProgressController = GuideProgressController(prefs: sharedPrefs);
     await guideProgressController.load();
 
+    final checklistController =
+        DocumentChecklistController(prefs: sharedPrefs);
+    await checklistController.load();
+
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
     );
@@ -95,6 +102,7 @@ class ServiceLocator {
       authController: authController,
       searchHistoryController: searchHistoryController,
       guideProgressController: guideProgressController,
+      checklistController: checklistController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

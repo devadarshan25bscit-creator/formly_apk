@@ -203,6 +203,14 @@ void main() {
     expect(find.text('Official Links'), findsOneWidget);
     expect(find.text('0 / 3 ready'), findsOneWidget);
 
+    // Check off a required document and confirm saved progress updates
+    await tester.ensureVisible(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3 ready'), findsOneWidget);
+    expect(locator.checklistController.checkedCount('dir_aadhaar_update', 3), 1);
+
     // Launch interactive step-by-step guide from FormDetailPage
     final guideBtn = find.text('Start Step-by-Step Guide');
     await tester.ensureVisible(guideBtn);

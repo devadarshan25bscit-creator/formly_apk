@@ -10,6 +10,7 @@ import '../../domain/entities/form_guide_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../../domain/entities/service_category_entity.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/category_style.dart';
@@ -18,6 +19,7 @@ import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/form_template_card.dart';
 import '../widgets/guide_card.dart';
 import '../widgets/service_category_card.dart';
+import 'document_checklist_page.dart';
 import 'interactive_guide_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
@@ -28,6 +30,7 @@ class ExploreFormsPage extends StatefulWidget {
     required this.controller,
     required this.authController,
     this.guideProgressController,
+    this.checklistController,
     required this.onStartTemplate,
     required this.onOpenHistory,
     this.onOpenDirectory,
@@ -36,6 +39,7 @@ class ExploreFormsPage extends StatefulWidget {
   final HomeController controller;
   final AuthController authController;
   final GuideProgressController? guideProgressController;
+  final DocumentChecklistController? checklistController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
   final VoidCallback onOpenHistory;
   final VoidCallback? onOpenDirectory;
@@ -188,9 +192,19 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       onTap: () => _launchById('community_survey'),
                     ),
                     QuickActionItem(
-                      label: 'History',
-                      icon: Icons.history_rounded,
-                      onTap: widget.onOpenHistory,
+                      label: 'Checklists',
+                      icon: Icons.checklist_rounded,
+                      onTap: () {
+                        final checklist = widget.checklistController;
+                        if (checklist == null) return;
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => DocumentChecklistPage(
+                              checklistController: checklist,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -8,6 +8,7 @@ import '../../data/datasources/service_category_seed.dart';
 import '../../domain/entities/directory_form_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/directory_controller.dart';
+import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
@@ -23,12 +24,14 @@ class FormDirectoryPage extends StatefulWidget {
     required this.homeController,
     required this.searchHistoryController,
     required this.guideProgressController,
+    required this.checklistController,
     required this.onStartTemplate,
   });
 
   final HomeController homeController;
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
+  final DocumentChecklistController checklistController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
 
   @override
@@ -81,6 +84,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
         builder: (_) => FormDetailPage(
           form: form,
           guideProgressController: widget.guideProgressController,
+          checklistController: widget.checklistController,
           onStartWizard: linked != null
               ? () => widget.onStartTemplate(linked)
               : null,

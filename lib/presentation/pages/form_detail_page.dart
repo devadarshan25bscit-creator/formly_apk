@@ -6,7 +6,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/directory_form_entity.dart';
+import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import 'document_checklist_page.dart';
 import 'interactive_guide_page.dart';
 
 /// Full detailed guide page displaying Purpose, Eligibility, Required Documents
@@ -16,11 +18,13 @@ class FormDetailPage extends StatefulWidget {
     super.key,
     required this.form,
     this.guideProgressController,
+    this.checklistController,
     this.onStartWizard,
   });
 
   final DirectoryFormEntity form;
   final GuideProgressController? guideProgressController;
+  final DocumentChecklistController? checklistController;
   final VoidCallback? onStartWizard;
 
   @override
@@ -64,6 +68,19 @@ class _FormDetailPageState extends State<FormDetailPage> {
     );
   }
 
+  void _openAllChecklists() {
+    final controller = widget.checklistController;
+    if (controller == null) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DocumentChecklistPage(
+          checklistController: controller,
+          initialFormId: widget.form.id,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final form = widget.form;
@@ -75,7 +92,6 @@ class _FormDetailPageState extends State<FormDetailPage> {
         : form.accentColor;
 
     final totalDocs = form.requiredDocuments.length;
-    final readyCount = _checkedDocs.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -237,50 +253,185 @@ class _FormDetailPageState extends State<FormDetailPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
 
-                      // 3. Required Documents (interactive checklist)
-                      _DetailSectionCard(
-                        icon: Icons.folder_copy_outlined,
-                        title: 'Required Documents',
-                        accent: accent,
-                        trailing: StatusBadge(
-                          label: '$readyCount / $totalDocs ready',
-                          color: readyCount == totalDocs
-                              ? AppColors.success
-                              : form.accentColor,
-                        ),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < totalDocs; i++)
-                              CheckboxListTile(
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                dense: true,
-                                activeColor: colorScheme.primary,
-                                value: _checkedDocs.contains(i),
-                                onChanged: (checked) {
-                                  setState(() {
-                                    if (checked == true) {
-                                      _checkedDocs.add(i);
-                                    } else {
-                                      _checkedDocs.remove(i);
-                                    }
-                                  });
-                                },
-                                title: Text(
-                                  form.requiredDocuments[i],
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    decoration: _checkedDocs.contains(i)
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                    color: _checkedDocs.contains(i)
-                                        ? colorScheme.onSurfaceVariant
-                                        : colorScheme.onSurface,
-                                  ),
-                                ),
+                      // 3. Required Documents (interactive saved checklist)
+                      Builder(
+                        builder: (context) {
+                          final persisted = widget.checklistController;
+
+                          Widget buildCard(
+                            bool Function(int) isChecked,
+                            void Function(int) onToggle,
+                            VoidCallback onMarkAll,
+                            VoidCallback onReset,
+                          ) {
+                            final checked = [
+                              for (var i = 0; i < totalDocs; i++)
+                                if (isChecked(i)) i,
+                            ].length;
+                            final progress = totalDocs == 0
+                                ? 0.0
+                                : (checked / totalDocs).clamp(0.0, 1.0);
+                            final allReady = totalDocs > 0 && checked >= totalDocs;
+
+                            return _DetailSectionCard(
+                              icon: Icons.folder_copy_outlined,
+                              title: 'Required Documents',
+                              accent: accent,
+                              trailing: StatusBadge(
+                                label: '$checked / $totalDocs ready',
+                                color: allReady
+                                    ? AppColors.success
+                                    : form.accentColor,
                               ),
-                          ],
-                        ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            AppSpacing.radiusPill,
+                                          ),
+                                          child: TweenAnimationBuilder<double>(
+                                            tween: Tween<double>(
+                                              begin: 0,
+                                              end: progress,
+                                            ),
+                                            duration: const Duration(
+                                              milliseconds: 240,
+                                            ),
+                                            curve: Curves.easeOutCubic,
+                                            builder: (context, value, _) =>
+                                                LinearProgressIndicator(
+                                              value: value,
+                                              minHeight: 6,
+                                              backgroundColor: colorScheme
+                                                  .surfaceContainerHighest,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                allReady
+                                                    ? AppColors.success
+                                                    : colorScheme.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.xs),
+                                      Text(
+                                        '${(progress * 100).round()}%',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: allReady
+                                              ? AppColors.success
+                                              : colorScheme.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  for (var i = 0; i < totalDocs; i++)
+                                    CheckboxListTile(
+                                      contentPadding: EdgeInsets.zero,
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      dense: true,
+                                      activeColor: colorScheme.primary,
+                                      value: isChecked(i),
+                                      onChanged: (_) => onToggle(i),
+                                      title: Text(
+                                        form.requiredDocuments[i],
+                                        style: theme.textTheme.bodyMedium
+                                            ?.copyWith(
+                                          decoration: isChecked(i)
+                                              ? TextDecoration.lineThrough
+                                              : null,
+                                          color: isChecked(i)
+                                              ? colorScheme.onSurfaceVariant
+                                              : colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Wrap(
+                                    spacing: AppSpacing.xs,
+                                    runSpacing: AppSpacing.xs,
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      if (persisted != null)
+                                        TextButton.icon(
+                                          onPressed: _openAllChecklists,
+                                          icon: const Icon(
+                                            Icons.playlist_add_check_rounded,
+                                            size: 18,
+                                          ),
+                                          label: const Text('All Checklists'),
+                                        ),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (checked > 0)
+                                            TextButton(
+                                              onPressed: onReset,
+                                              child: const Text('Reset'),
+                                            ),
+                                          if (!allReady)
+                                            TextButton.icon(
+                                              onPressed: onMarkAll,
+                                              icon: const Icon(
+                                                Icons.done_all_rounded,
+                                                size: 17,
+                                              ),
+                                              label: const Text('Mark all'),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          if (persisted != null) {
+                            return ListenableBuilder(
+                              listenable: persisted,
+                              builder: (context, _) => buildCard(
+                                (i) => persisted.isChecked(form.id, i),
+                                (i) => persisted.toggleDocument(form.id, i),
+                                () => persisted.markAll(form.id, totalDocs),
+                                () => persisted.resetChecklist(form.id),
+                              ),
+                            );
+                          }
+
+                          return buildCard(
+                            (i) => _checkedDocs.contains(i),
+                            (i) {
+                              setState(() {
+                                if (_checkedDocs.contains(i)) {
+                                  _checkedDocs.remove(i);
+                                } else {
+                                  _checkedDocs.add(i);
+                                }
+                              });
+                            },
+                            () {
+                              setState(() {
+                                _checkedDocs
+                                  ..clear()
+                                  ..addAll(
+                                    List.generate(totalDocs, (i) => i),
+                                  );
+                              });
+                            },
+                            () => setState(_checkedDocs.clear),
+                          );
+                        },
                       ),
                       const SizedBox(height: AppSpacing.md),
 

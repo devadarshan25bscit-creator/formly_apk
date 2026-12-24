@@ -5,6 +5,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
@@ -25,6 +26,7 @@ class AppShellPage extends StatefulWidget {
     required this.authController,
     required this.searchHistoryController,
     required this.guideProgressController,
+    required this.checklistController,
     required this.onSignedOut,
   });
 
@@ -33,6 +35,7 @@ class AppShellPage extends StatefulWidget {
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
+  final DocumentChecklistController checklistController;
   final VoidCallback onSignedOut;
 
   @override
@@ -104,6 +107,7 @@ class _AppShellPageState extends State<AppShellPage> {
               controller: widget.homeController,
               authController: widget.authController,
               guideProgressController: widget.guideProgressController,
+              checklistController: widget.checklistController,
               onStartTemplate: _openWizard,
               onOpenHistory: () => setState(() => _selectedIndex = 2),
               onOpenDirectory: () => setState(() => _selectedIndex = 1),
@@ -112,6 +116,7 @@ class _AppShellPageState extends State<AppShellPage> {
               homeController: widget.homeController,
               searchHistoryController: widget.searchHistoryController,
               guideProgressController: widget.guideProgressController,
+              checklistController: widget.checklistController,
               onStartTemplate: _openWizard,
             ),
             HistoryPage(
