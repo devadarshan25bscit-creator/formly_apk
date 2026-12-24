@@ -1,0 +1,80 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/theme/theme_controller.dart';
+import '../data/datasources/submission_local_datasource.dart';
+import '../data/repositories/form_template_repository_impl.dart';
+import '../data/repositories/submission_repository_impl.dart';
+import '../domain/repositories/form_template_repository.dart';
+import '../domain/repositories/submission_repository.dart';
+import '../domain/usecases/clear_submissions.dart';
+import '../domain/usecases/delete_submission.dart';
+import '../domain/usecases/get_form_templates.dart';
+import '../domain/usecases/get_submissions.dart';
+import '../domain/usecases/save_submission.dart';
+import '../presentation/controllers/home_controller.dart';
+
+/// Simple dependency injection container wiring Clean Architecture layers.
+class ServiceLocator {
+  ServiceLocator({
+    required this.themeController,
+    required this.templateRepository,
+    required this.submissionRepository,
+    required this.getFormTemplates,
+    required this.getSubmissions,
+    required this.saveSubmission,
+    required this.deleteSubmission,
+    required this.clearSubmissions,
+    required this.homeController,
+  });
+
+  final ThemeController themeController;
+  final FormTemplateRepository templateRepository;
+  final SubmissionRepository submissionRepository;
+  final GetFormTemplates getFormTemplates;
+  final GetSubmissions getSubmissions;
+  final SaveSubmission saveSubmission;
+  final DeleteSubmission deleteSubmission;
+  final ClearSubmissions clearSubmissions;
+  final HomeController homeController;
+
+  /// Creates and initializes all application dependencies.
+  static Future<ServiceLocator> create({SharedPreferences? prefs}) async {
+    final sharedPrefs = prefs ?? await SharedPreferences.getInstance();
+
+    final themeController = ThemeController(prefs: sharedPrefs);
+    await themeController.load();
+
+    final localDataSource = SharedPrefsSubmissionLocalDataSource(
+      prefs: sharedPrefs,
+    );
+    const templateRepository = FormTemplateRepositoryImpl();
+    final submissionRepository = SubmissionRepositoryImpl(localDataSource);
+
+    final getFormTemplates = GetFormTemplates(templateRepository);
+    final getSubmissions = GetSubmissions(submissionRepository);
+    final saveSubmission = SaveSubmission(submissionRepository);
+    final deleteSubmission = DeleteSubmission(submissionRepository);
+    final clearSubmissions = ClearSubmissions(submissionRepository);
+
+    final homeController = HomeController(
+      getFormTemplates: getFormTemplates,
+      getSubmissions: getSubmissions,
+      saveSubmission: saveSubmission,
+      deleteSubmission: deleteSubmission,
+      clearSubmissions: clearSubmissions,
+    );
+    await homeController.initialize();
+
+    return ServiceLocator(
+      themeController: themeController,
+      templateRepository: templateRepository,
+      submissionRepository: submissionRepository,
+      getFormTemplates: getFormTemplates,
+      getSubmissions: getSubmissions,
+      saveSubmission: saveSubmission,
+      deleteSubmission: deleteSubmission,
+      clearSubmissions: clearSubmissions,
+      homeController: homeController,
+    );
+  }
+}

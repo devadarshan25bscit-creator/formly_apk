@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:formly/app.dart';
+import 'package:formly/di/service_locator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  testWidgets('Formly renders wizards, switches tabs, and validates step 1',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    // Explore shows all three built-in wizards
+    expect(find.text('Form Wizards'), findsOneWidget);
+    expect(find.text('Profile Setup'), findsOneWidget);
+    expect(find.text('Product Feedback'), findsOneWidget);
+    expect(find.text('Community Survey'), findsOneWidget);
+
+    // Filter to Feedback
+    await tester.tap(find.widgetWithText(FilterChip, 'Feedback'));
+    await tester.pumpAndSettle();
+    expect(find.text('Product Feedback'), findsOneWidget);
+    expect(find.text('Profile Setup'), findsNothing);
+
+    // Reset filter and open Profile Setup wizard
+    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.pumpAndSettle();
+    final profileCard = find.text('Profile Setup');
+    await tester.ensureVisible(profileCard);
+    await tester.pumpAndSettle();
+    await tester.tap(profileCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personal Info'), findsWidgets);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Inline validation blocks advancing
+    expect(find.text('Full Name is required'), findsOneWidget);
+    expect(find.text('Email Address is required'), findsOneWidget);
+
+    // Close wizard cleanly
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
+    // Switch to History tab
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('No submissions yet'), findsOneWidget);
+
+    // Switch to Settings tab and change theme mode to Dark
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(locator.themeController.themeMode, ThemeMode.dark);
+  });
+}
