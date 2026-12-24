@@ -20,6 +20,7 @@ import '../widgets/form_template_card.dart';
 import '../widgets/guide_card.dart';
 import '../widgets/service_category_card.dart';
 import 'document_checklist_page.dart';
+import 'eligibility_checker_page.dart';
 import 'interactive_guide_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
@@ -207,6 +208,71 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       },
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Eligibility Checker Spotlight Card
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  color: colorScheme.primaryContainer.withValues(alpha: 0.65),
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => EligibilityCheckerPage(
+                            guideProgressController:
+                                widget.guideProgressController,
+                            checklistController: widget.checklistController,
+                            onStartTemplateId: _launchById,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: AppSpacing.compactCardPadding,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusMd),
+                            ),
+                            child: Icon(
+                              Icons.verified_outlined,
+                              color: colorScheme.onPrimary,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm + 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Eligibility Checker',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                Text(
+                                  'Check age, income & residence for instant preliminary results.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: colorScheme.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
 

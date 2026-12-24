@@ -246,10 +246,40 @@ void main() {
     expect(locator.searchHistoryController.recentQueries, contains('schol'));
 
     // Switch to Settings tab and change theme mode to Dark
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(locator.themeController.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('Eligibility checker evaluates inputs and shows preliminary results',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    final eligibilityCard = find.text('Eligibility Checker');
+    await tester.ensureVisible(eligibilityCard);
+    await tester.pumpAndSettle();
+    await tester.tap(eligibilityCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick Eligibility Check'), findsOneWidget);
+    final checkBtn = find.text('Check Eligibility');
+    await tester.ensureVisible(checkBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(checkBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preliminary Results'), findsOneWidget);
+    expect(find.text('Scholarship Application'), findsOneWidget);
+    expect(find.text('Eligible'), findsWidgets);
   });
 }
