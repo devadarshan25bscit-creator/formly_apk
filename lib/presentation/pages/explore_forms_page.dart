@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
+import '../../core/animations/loading_effects.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/localization/language_controller.dart';
@@ -134,6 +136,10 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
         widget.languageController?.language ?? AppLanguage.english;
     final strings = AppStrings.of(activeLang);
 
+    if (controller.isLoading && controller.templates.isEmpty) {
+      return const FormlyLoadingView(itemCount: 4);
+    }
+
     return RefreshIndicator(
       onRefresh: controller.refreshSubmissions,
       child: SingleChildScrollView(
@@ -229,7 +235,9 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                 const SizedBox(height: AppSpacing.md),
 
                 // Eligibility Checker Spotlight Card
-                Card(
+                PressableScale(
+                  pressedScale: 0.98,
+                  child: Card(
                   clipBehavior: Clip.antiAlias,
                   color: colorScheme.primaryContainer.withValues(alpha: 0.65),
                   child: InkWell(
@@ -291,10 +299,13 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                     ),
                   ),
                 ),
+                ),
                 const SizedBox(height: AppSpacing.sm),
 
                 // Sample Application Forms Spotlight Card
-                Card(
+                PressableScale(
+                  pressedScale: 0.98,
+                  child: Card(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () {
@@ -350,10 +361,13 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                     ),
                   ),
                 ),
+                ),
                 if (widget.quizScoreController != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   // Practice MCQ Quizzes Spotlight Card
-                  Card(
+                  PressableScale(
+                    pressedScale: 0.98,
+                    child: Card(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () {
@@ -411,6 +425,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       ),
                     ),
                   ),
+                  ),
                 ],
                 if (widget.savedGuidesController != null) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -419,7 +434,9 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                     builder: (context, _) {
                       final savedCount =
                           widget.savedGuidesController!.savedCount;
-                      return Card(
+                      return PressableScale(
+                        pressedScale: 0.98,
+                        child: Card(
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () {
@@ -488,6 +505,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                             ),
                           ),
                         ),
+                      ),
                       );
                     },
                   ),
@@ -654,12 +672,15 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                         return Column(
                           children: [
                             for (var i = 0; i < templates.length; i++) ...[
-                              FormTemplateCard(
-                                template: templates[i],
-                                completedCount: controller
-                                    .countForCategory(templates[i].category),
-                                onStart: () =>
-                                    widget.onStartTemplate(templates[i]),
+                              AnimatedCardEntrance(
+                                index: i,
+                                child: FormTemplateCard(
+                                  template: templates[i],
+                                  completedCount: controller
+                                      .countForCategory(templates[i].category),
+                                  onStart: () =>
+                                      widget.onStartTemplate(templates[i]),
+                                ),
                               ),
                               if (i < templates.length - 1)
                                 const SizedBox(height: AppSpacing.sm + 2),
@@ -673,17 +694,21 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       return Wrap(
                         spacing: AppSpacing.md,
                         runSpacing: AppSpacing.md,
-                        children: templates.map((template) {
+                        children: List.generate(templates.length, (i) {
+                          final template = templates[i];
                           return SizedBox(
                             width: cardWidth,
-                            child: FormTemplateCard(
-                              template: template,
-                              completedCount: controller
-                                  .countForCategory(template.category),
-                              onStart: () => widget.onStartTemplate(template),
+                            child: AnimatedCardEntrance(
+                              index: i,
+                              child: FormTemplateCard(
+                                template: template,
+                                completedCount: controller
+                                    .countForCategory(template.category),
+                                onStart: () => widget.onStartTemplate(template),
+                              ),
                             ),
                           );
-                        }).toList(),
+                        }),
                       );
                     },
                   ),
@@ -705,9 +730,11 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                   Column(
                     children: [
                       for (var i = 0; i < guides.length; i++) ...[
-                        GuideCard(
-                          guide: guides[i],
-                          onTap: () {
+                        AnimatedCardEntrance(
+                          index: i,
+                          child: GuideCard(
+                            guide: guides[i],
+                            onTap: () {
                             final linked = controller
                                 .findTemplateById(guides[i].linkedTemplateId);
                             if (widget.guideProgressController != null) {
@@ -740,6 +767,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                               );
                             }
                           },
+                        ),
                         ),
                         if (i < guides.length - 1)
                           const SizedBox(height: AppSpacing.sm),

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/app_page_transitions.dart';
+import '../../core/animations/interactive_animations.dart';
+import '../../core/animations/loading_effects.dart';
+import '../../core/animations/success_animations.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../domain/entities/form_submission_entity.dart';
@@ -27,6 +31,7 @@ class FormWizardPage extends StatefulWidget {
 
 class _FormWizardPageState extends State<FormWizardPage> {
   late final FormWizardController _controller;
+  bool _isForward = true;
 
   @override
   void initState() {
@@ -79,6 +84,15 @@ class _FormWizardPageState extends State<FormWizardPage> {
     try {
       await widget.onSubmit(submission);
       if (!mounted) return;
+      await showSuccessDialog(
+        context: context,
+        badgeLabel: 'SUBMITTED',
+        title: 'Form Saved Successfully!',
+        message:
+            'Your "${submission.templateTitle}" response is safely stored in History.',
+        buttonLabel: 'View History',
+      );
+      if (!mounted) return;
       Navigator.of(context).pop(submission);
     } catch (error) {
       if (!mounted) return;
@@ -91,6 +105,7 @@ class _FormWizardPageState extends State<FormWizardPage> {
   }
 
   void _handleContinue() {
+    setState(() => _isForward = true);
     final moved = _controller.nextStep();
     if (!moved && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -99,6 +114,11 @@ class _FormWizardPageState extends State<FormWizardPage> {
         ),
       );
     }
+  }
+
+  void _handleBack() {
+    setState(() => _isForward = false);
+    _controller.previousStep();
   }
 
   @override
@@ -181,10 +201,8 @@ class _FormWizardPageState extends State<FormWizardPage> {
                         constraints: const BoxConstraints(
                           maxWidth: AppConstants.maxWizardWidth,
                         ),
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 240),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
+                        child: DirectionalStepSwitcher(
+                          isForward: _isForward,
                           child: _controller.isReviewStep
                               ? KeyedSubtree(
                                   key: const ValueKey('review_step'),
@@ -192,7 +210,13 @@ class _FormWizardPageState extends State<FormWizardPage> {
                                     template: widget.template,
                                     answers: _controller.answers,
                                     accentColor: accent,
-                                    onEditStep: _controller.jumpToStep,
+                                    onEditStep: (index) {
+                                      setState(() {
+                                        _isForward =
+                                            index >= _controller.currentStepIndex;
+                                      });
+                                      _controller.jumpToStep(index);
+                                    },
                                   ),
                                 )
                               : _StepFormContent(
@@ -212,7 +236,7 @@ class _FormWizardPageState extends State<FormWizardPage> {
                   isReviewStep: _controller.isReviewStep,
                   isSubmitting: _controller.isSubmitting,
                   accentColor: accent,
-                  onBack: _controller.previousStep,
+                  onBack: _handleBack,
                   onContinue: _handleContinue,
                   onSubmit: _handleSubmit,
                 ),
@@ -328,38 +352,36 @@ class _WizardBottomBar extends StatelessWidget {
                   const SizedBox(width: 12),
                 ],
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: isSubmitting
-                        ? null
-                        : (isReviewStep ? onSubmit : onContinue),
-                    style: Theme.of(context).brightness == Brightness.dark
-                        ? FilledButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
-                            foregroundColor: colorScheme.onPrimary,
-                          )
-                        : FilledButton.styleFrom(
-                            backgroundColor: accentColor,
-                            foregroundColor: Colors.white,
-                          ),
-                    icon: isSubmitting
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
+                  child: PressableScale(
+                    pressedScale: 0.96,
+                    enableHaptics: true,
+                    enabled: !isSubmitting,
+                    child: FilledButton.icon(
+                      onPressed: isSubmitting
+                          ? null
+                          : (isReviewStep ? onSubmit : onContinue),
+                      style: Theme.of(context).brightness == Brightness.dark
+                          ? FilledButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                            )
+                          : FilledButton.styleFrom(
+                              backgroundColor: accentColor,
+                              foregroundColor: Colors.white,
                             ),
-                          )
-                        : Icon(
-                            isReviewStep
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.arrow_forward_rounded,
-                            size: 18,
-                          ),
-                    label: Text(
-                      isSubmitting
-                          ? 'Saving...'
-                          : (isReviewStep ? 'Submit Form' : 'Continue'),
+                      icon: isSubmitting
+                          ? const FormlyButtonSpinner()
+                          : Icon(
+                              isReviewStep
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.arrow_forward_rounded,
+                              size: 18,
+                            ),
+                      label: Text(
+                        isSubmitting
+                            ? 'Saving...'
+                            : (isReviewStep ? 'Submit Form' : 'Continue'),
+                      ),
                     ),
                   ),
                 ),

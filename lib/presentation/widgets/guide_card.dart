@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/form_guide_entity.dart';
@@ -26,11 +27,13 @@ class GuideCard extends StatelessWidget {
     final iconColor =
         isDark ? Color.lerp(accent, Colors.white, 0.62) : accent;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
           padding: AppSpacing.compactCardPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +104,7 @@ class GuideCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

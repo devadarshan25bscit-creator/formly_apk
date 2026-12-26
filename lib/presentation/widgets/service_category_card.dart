@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
@@ -39,107 +40,142 @@ class ServiceCategoryCard extends StatelessWidget {
         ? colorScheme.primary
         : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
 
-    return Material(
-      color: cardColor,
-      elevation: selected ? 2 : (isDark ? 0 : 0.4),
-      shadowColor: const Color(0x180F2547),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
+    return PressableScale(
+      pressedScale: 0.96,
+      enableHaptics: true,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: borderColor),
+          boxShadow: [
+            if (selected)
+              const BoxShadow(
+                color: Color(0x220F2547),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              )
+            else if (!isDark)
+              const BoxShadow(
+                color: Color(0x0F0F2547),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      gradient: selected
-                          ? null
-                          : LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                accent.withValues(alpha: isDark ? 0.30 : 0.14),
-                                accent.withValues(alpha: isDark ? 0.16 : 0.06),
-                              ],
-                            ),
-                      color: selected
-                          ? AppColors.white.withValues(alpha: 0.18)
-                          : null,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                      border: Border.all(
-                        color: selected
-                            ? AppColors.white.withValues(alpha: 0.22)
-                            : accent.withValues(alpha: isDark ? 0.26 : 0.12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          gradient: selected
+                              ? null
+                              : LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    accent.withValues(
+                                        alpha: isDark ? 0.30 : 0.14),
+                                    accent.withValues(
+                                        alpha: isDark ? 0.16 : 0.06),
+                                  ],
+                                ),
+                          color: selected
+                              ? AppColors.white.withValues(alpha: 0.18)
+                              : null,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                          border: Border.all(
+                            color: selected
+                                ? AppColors.white.withValues(alpha: 0.22)
+                                : accent.withValues(
+                                    alpha: isDark ? 0.26 : 0.12),
+                          ),
+                        ),
+                        child: Icon(
+                          category.icon,
+                          color: selected ? AppColors.white : iconColor,
+                          size: 23,
+                        ),
                       ),
-                    ),
-                    child: Icon(
-                      category.icon,
-                      color: selected ? AppColors.white : iconColor,
-                      size: 23,
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: Icon(
+                          selected
+                              ? Icons.check_circle_rounded
+                              : Icons.arrow_outward_rounded,
+                          key: ValueKey(selected),
+                          size: 18,
+                          color: selected
+                              ? AppColors.white
+                              : colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 2),
+                  Text(
+                    category.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: titleColor,
+                      fontSize: 15,
+                      height: 1.25,
                     ),
                   ),
-                  Icon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.arrow_outward_rounded,
-                    size: 18,
-                    color: selected
-                        ? AppColors.white
-                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  const SizedBox(height: 4),
+                  Text(
+                    category.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: subtitleColor,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.white.withValues(alpha: 0.16)
+                          : accent.withValues(alpha: isDark ? 0.22 : 0.09),
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.radiusPill),
+                    ),
+                    child: Text(
+                      '${category.formCount} forms',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: selected ? AppColors.white : iconColor,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm + 2),
-              Text(
-                category.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: titleColor,
-                  fontSize: 15,
-                  height: 1.25,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                category.subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: subtitleColor,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.white.withValues(alpha: 0.16)
-                      : accent.withValues(alpha: isDark ? 0.22 : 0.09),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
-                child: Text(
-                  '${category.formCount} forms',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? AppColors.white : iconColor,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

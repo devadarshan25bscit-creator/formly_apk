@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
+import '../../core/animations/loading_effects.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
@@ -83,6 +85,10 @@ class _HistoryPageState extends State<HistoryPage> {
     final controller = widget.controller;
     final submissions = controller.filteredSubmissions;
     final hasAny = controller.submissions.isNotEmpty;
+
+    if (controller.isLoading && !hasAny) {
+      return const FormlyLoadingView(itemCount: 4, compact: true);
+    }
 
     return RefreshIndicator(
       onRefresh: controller.refreshSubmissions,
@@ -174,10 +180,14 @@ class _HistoryPageState extends State<HistoryPage> {
                   Column(
                     children: [
                       for (var i = 0; i < submissions.length; i++) ...[
-                        SubmissionCard(
-                          submission: submissions[i],
-                          onTap: () => widget.onOpenSubmission(submissions[i]),
-                          onDelete: () => _confirmDelete(submissions[i]),
+                        AnimatedCardEntrance(
+                          index: i,
+                          child: SubmissionCard(
+                            submission: submissions[i],
+                            onTap: () =>
+                                widget.onOpenSubmission(submissions[i]),
+                            onDelete: () => _confirmDelete(submissions[i]),
+                          ),
                         ),
                         if (i < submissions.length - 1)
                           const SizedBox(height: 12),

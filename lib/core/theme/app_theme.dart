@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../animations/app_page_transitions.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 
@@ -359,6 +360,16 @@ class AppTheme {
         color: borderColor,
         thickness: 1,
         space: 1,
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FormlyPageTransitionsBuilder(),
+          TargetPlatform.iOS: FormlyPageTransitionsBuilder(),
+          TargetPlatform.macOS: FormlyPageTransitionsBuilder(),
+          TargetPlatform.windows: FormlyPageTransitionsBuilder(),
+          TargetPlatform.linux: FormlyPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: FormlyPageTransitionsBuilder(),
+        },
       ),
     );
   }

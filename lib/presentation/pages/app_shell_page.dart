@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/app_page_transitions.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/localization/language_controller.dart';
@@ -69,11 +70,13 @@ class _AppShellPageState extends State<AppShellPage> {
 
   Future<void> _openWizard(FormTemplateEntity template) async {
     final result = await Navigator.of(context).push<FormSubmissionEntity>(
-      MaterialPageRoute(
-        builder: (_) => FormWizardPage(
+      buildFormlyRoute(
+        FormWizardPage(
           template: template,
           onSubmit: widget.homeController.addSubmission,
         ),
+        beginOffset: const Offset(0, 0.06),
+        fullscreenDialog: true,
       ),
     );
 
@@ -93,8 +96,8 @@ class _AppShellPageState extends State<AppShellPage> {
 
   void _openNotifications() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => NotificationsPage(
+      buildFormlyRoute(
+        NotificationsPage(
           notificationsController: widget.notificationsController,
           checklistController: widget.checklistController,
           savedGuidesController: widget.savedGuidesController,
@@ -111,8 +114,8 @@ class _AppShellPageState extends State<AppShellPage> {
 
   void _openSavedGuides() {
     Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => SavedGuidesPage(
+      buildFormlyRoute(
+        SavedGuidesPage(
           savedGuidesController: widget.savedGuidesController,
           guideProgressController: widget.guideProgressController,
           checklistController: widget.checklistController,
@@ -132,8 +135,8 @@ class _AppShellPageState extends State<AppShellPage> {
       submission.templateId,
     );
     final deleted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => SubmissionDetailPage(
+      buildFormlyRoute(
+        SubmissionDetailPage(
           submission: submission,
           template: template,
           onDelete: () => widget.homeController.removeSubmission(submission.id),
@@ -164,7 +167,7 @@ class _AppShellPageState extends State<AppShellPage> {
             widget.languageController?.language ?? AppLanguage.english;
         final strings = AppStrings.of(activeLang);
 
-        final body = IndexedStack(
+        final body = AnimatedTabSwitcher(
           index: _selectedIndex,
           children: [
             ExploreFormsPage(

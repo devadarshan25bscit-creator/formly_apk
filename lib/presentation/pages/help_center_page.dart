@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/animations/success_animations.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -139,8 +140,14 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
         message: message,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Support request saved (${ticket.id}).')),
+        await showSuccessDialog(
+          context: context,
+          badgeLabel: ticket.id,
+          title: 'Request Sent!',
+          message:
+              'Your support request has been saved locally. Our team reviews requests promptly.',
+          buttonLabel: 'Done',
+          icon: Icons.support_agent_rounded,
         );
       }
     }
@@ -242,8 +249,13 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
         rating: rating,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Thanks for your feedback! (${ticket.id})')),
+        await showSuccessDialog(
+          context: context,
+          badgeLabel: ticket.id,
+          title: 'Thank You!',
+          message:
+              'Your $rating-star feedback helps make Formly simpler for everyone.',
+          buttonLabel: 'Done',
         );
       }
     }
@@ -353,8 +365,13 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
         tag: issueType,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Report recorded (${ticket.id}). Thank you!')),
+        await showSuccessDialog(
+          context: context,
+          badgeLabel: ticket.id,
+          title: 'Report Recorded',
+          message:
+              'Thank you for helping keep fees, links, and form guides accurate.',
+          buttonLabel: 'Done',
         );
       }
     }

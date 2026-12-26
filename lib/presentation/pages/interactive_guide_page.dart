@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/success_animations.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -66,10 +67,13 @@ class _InteractiveGuidePageState extends State<InteractiveGuidePage> {
     if (!_isLastStep) {
       setState(() => _currentIndex++);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('All steps marked complete! You are ready to apply.'),
-        ),
+      await showSuccessDialog(
+        context: context,
+        badgeLabel: 'GUIDE COMPLETE',
+        title: 'All Steps Completed!',
+        message:
+            'You finished every step for "${widget.title}". You are ready to apply.',
+        buttonLabel: 'Awesome!',
       );
     }
   }

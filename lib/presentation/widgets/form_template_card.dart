@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../domain/entities/form_template_entity.dart';
@@ -26,11 +27,13 @@ class FormTemplateCard extends StatelessWidget {
     final icon = CategoryStyle.iconFor(template.category);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onStart,
-        child: Padding(
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onStart,
+          child: Padding(
           padding: AppSpacing.cardPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,19 +120,23 @@ class FormTemplateCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton.icon(
-                      onPressed: onStart,
-                      style: isDark
-                          ? FilledButton.styleFrom(
-                              backgroundColor: colorScheme.primary,
-                              foregroundColor: colorScheme.onPrimary,
-                            )
-                          : FilledButton.styleFrom(
-                              backgroundColor: accent,
-                              foregroundColor: Colors.white,
-                            ),
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                      label: const Text('Start Wizard'),
+                    child: PressableScale(
+                      pressedScale: 0.96,
+                      enableHaptics: true,
+                      child: FilledButton.icon(
+                        onPressed: onStart,
+                        style: isDark
+                            ? FilledButton.styleFrom(
+                                backgroundColor: colorScheme.primary,
+                                foregroundColor: colorScheme.onPrimary,
+                              )
+                            : FilledButton.styleFrom(
+                                backgroundColor: accent,
+                                foregroundColor: Colors.white,
+                              ),
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                        label: const Text('Start Wizard'),
+                      ),
                     ),
                   ),
                 ],
@@ -138,6 +145,7 @@ class FormTemplateCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

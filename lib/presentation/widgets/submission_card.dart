@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/status_badge.dart';
@@ -28,11 +29,13 @@ class SubmissionCard extends StatelessWidget {
     final icon = CategoryStyle.iconFor(submission.category);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
           padding: AppSpacing.compactCardPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,6 +116,7 @@ class SubmissionCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

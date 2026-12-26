@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/animations/loading_effects.dart';
+import '../../../core/animations/success_animations.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../controllers/auth_controller.dart';
@@ -135,14 +136,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     FilledButton.icon(
                       onPressed: _isSubmitting ? null : _sendReset,
                       icon: _isSubmitting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: Colors.white,
-                              ),
-                            )
+                          ? const FormlyButtonSpinner()
                           : const Icon(Icons.send_rounded, size: 18),
                       label: Text(
                         _isSubmitting ? 'Sending...' : 'Send Reset Link',
@@ -176,19 +170,10 @@ class _ResetSentView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.14),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.mark_email_read_outlined,
-              size: 30,
-              color: AppColors.success,
-            ),
+        const Center(
+          child: AnimatedSuccessBadge(
+            size: 88,
+            icon: Icons.mark_email_read_rounded,
           ),
         ),
         const SizedBox(height: AppSpacing.md),

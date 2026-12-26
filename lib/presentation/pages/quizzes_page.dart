@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
+import '../../core/animations/success_animations.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -663,6 +665,14 @@ class _QuizPlayerPageState extends State<QuizPlayerPage> {
                 ),
                 child: Column(
                   children: [
+                    AnimatedSuccessBadge(
+                      size: 86,
+                      color: passed ? AppColors.success : AppColors.warning,
+                      icon: passed
+                          ? Icons.emoji_events_rounded
+                          : Icons.school_rounded,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
                     if (_isNewBest) ...[
                       const StatusBadge(
                         label: 'NEW BEST SCORE',
@@ -671,8 +681,9 @@ class _QuizPlayerPageState extends State<QuizPlayerPage> {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                     ],
-                    Text(
-                      '$_score / $total',
+                    AnimatedCounterText(
+                      value: _score,
+                      suffix: ' / $total',
                       style: theme.textTheme.displaySmall?.copyWith(
                         color: AppColors.white,
                         fontWeight: FontWeight.w700,
@@ -801,11 +812,14 @@ class _OptionTile extends StatelessWidget {
         ),
     };
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return PressableScale(
+      pressedScale: 0.98,
+      enableHaptics: true,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(
@@ -865,6 +879,7 @@ class _OptionTile extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/app_page_transitions.dart';
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/form_validators.dart';
@@ -7,27 +9,10 @@ import 'formly_logo.dart';
 
 /// Smooth slide-and-fade route transition used across all auth screens.
 Route<T> buildAuthRoute<T>(Widget page) {
-  return PageRouteBuilder<T>(
-    transitionDuration: const Duration(milliseconds: 280),
-    reverseTransitionDuration: const Duration(milliseconds: 240),
-    pageBuilder: (_, _, _) => page,
-    transitionsBuilder: (_, animation, _, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.06, 0),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
-      );
-    },
+  return buildFormlyRoute<T>(
+    page,
+    duration: const Duration(milliseconds: 280),
+    reverseDuration: const Duration(milliseconds: 240),
   );
 }
 
@@ -109,48 +94,52 @@ class AuthScaffold extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
 
                   // Main rounded white / dark-navy card
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (badge != null) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? colorScheme.primaryContainer
-                                    : AppColors.navyTint,
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.radiusPill,
+                  AnimatedCardEntrance(
+                    duration: const Duration(milliseconds: 320),
+                    slideOffset: 0.04,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (badge != null) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? colorScheme.primaryContainer
+                                      : AppColors.navyTint,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  badge!,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.6,
+                                  ),
                                 ),
                               ),
-                              child: Text(
-                                badge!,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
-                                ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            Text(title, style: theme.textTheme.headlineSmall),
+                            const SizedBox(height: 6),
+                            Text(
+                              subtitle,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
+                            const SizedBox(height: AppSpacing.xl),
+                            child,
                           ],
-                          Text(title, style: theme.textTheme.headlineSmall),
-                          const SizedBox(height: 6),
-                          Text(
-                            subtitle,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          child,
-                        ],
+                        ),
                       ),
                     ),
                   ),

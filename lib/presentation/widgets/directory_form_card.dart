@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
@@ -29,11 +30,13 @@ class DirectoryFormCard extends StatelessWidget {
         ? Color.lerp(form.accentColor, Colors.white, 0.62)!
         : form.accentColor;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
+    return PressableScale(
+      pressedScale: 0.985,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
           padding: AppSpacing.cardPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,13 +97,19 @@ class DirectoryFormCard extends StatelessWidget {
                       tooltip: isSaved ? 'Remove bookmark' : 'Save guide',
                       visualDensity: VisualDensity.compact,
                       onPressed: onToggleSave,
-                      icon: Icon(
-                        isSaved
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        color: isSaved
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: Icon(
+                          isSaved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          key: ValueKey(isSaved),
+                          color: isSaved
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                 ],
@@ -169,6 +178,7 @@ class DirectoryFormCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
