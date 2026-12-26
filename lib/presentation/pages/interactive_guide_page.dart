@@ -679,7 +679,6 @@ class _TrackerRow extends StatelessWidget {
           children: [
             IconButton(
               tooltip: isDone ? 'Mark incomplete' : 'Mark complete',
-              visualDensity: VisualDensity.compact,
               onPressed: onToggle,
               icon: Icon(
                 isDone

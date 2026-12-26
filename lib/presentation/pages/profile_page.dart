@@ -5,6 +5,7 @@ import '../../core/localization/app_strings.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/language_selector_sheet.dart';
 import '../../core/widgets/status_badge.dart';
@@ -161,8 +162,9 @@ class ProfilePage extends StatelessWidget {
             .take(3)
             .toList();
 
+        final isNarrow = ResponsiveLayout.isNarrowPhone(context);
         return SingleChildScrollView(
-          padding: AppSpacing.screenPadding,
+          padding: ResponsiveLayout.screenPaddingOf(context),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -173,7 +175,9 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   // 1. Personal Details Header Card
                   Container(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: EdgeInsets.all(
+                      isNarrow ? AppSpacing.md : AppSpacing.xl,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isDark
@@ -259,29 +263,50 @@ class ProfilePage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.lg),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _ProfileStatBox(
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final textScale =
+                                ResponsiveLayout.textScaleOf(context);
+                            final stats = [
+                              _ProfileStatBox(
                                 value: '$savedCount',
                                 label: 'Saved Guides',
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: _ProfileStatBox(
-                                value: '$quizzesPassed/${QuizSeed.quizzes.length}',
+                              _ProfileStatBox(
+                                value:
+                                    '$quizzesPassed/${QuizSeed.quizzes.length}',
                                 label: 'Quizzes Passed',
                               ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: _ProfileStatBox(
+                              _ProfileStatBox(
                                 value: '$docsChecked',
                                 label: 'Docs Ready',
                               ),
-                            ),
-                          ],
+                            ];
+
+                            if (constraints.maxWidth < 300 &&
+                                textScale >= 1.35) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (var i = 0; i < stats.length; i++) ...[
+                                    stats[i],
+                                    if (i < stats.length - 1)
+                                      const SizedBox(height: AppSpacing.xs),
+                                  ],
+                                ],
+                              );
+                            }
+
+                            return Row(
+                              children: [
+                                Expanded(child: stats[0]),
+                                const SizedBox(width: AppSpacing.xs),
+                                Expanded(child: stats[1]),
+                                const SizedBox(width: AppSpacing.xs),
+                                Expanded(child: stats[2]),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -295,24 +320,35 @@ class ProfilePage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.bookmarks_outlined,
-                                color: colorScheme.primary,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Expanded(
-                                child: Text(
-                                  'Saved Guides',
-                                  style: theme.textTheme.titleMedium,
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppSpacing.xs,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.bookmarks_outlined,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Flexible(
+                                      child: Text(
+                                        'Saved Guides',
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () => _openSavedGuides(context),
-                                child: const Text('View All'),
-                              ),
-                            ],
+                                TextButton(
+                                  onPressed: () => _openSavedGuides(context),
+                                  child: const Text('View All'),
+                                ),
+                              ],
+                            ),
                           ),
                           const Divider(height: 18),
                           if (savedPreview.isEmpty)
@@ -375,24 +411,35 @@ class ProfilePage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.emoji_events_outlined,
-                                color: colorScheme.primary,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Expanded(
-                                child: Text(
-                                  'Quiz Scores',
-                                  style: theme.textTheme.titleMedium,
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppSpacing.xs,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.emoji_events_outlined,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Flexible(
+                                      child: Text(
+                                        'Quiz Scores',
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () => _openQuizzes(context),
-                                child: const Text('Practice'),
-                              ),
-                            ],
+                                TextButton(
+                                  onPressed: () => _openQuizzes(context),
+                                  child: const Text('Practice'),
+                                ),
+                              ],
+                            ),
                           ),
                           const Divider(height: 18),
                           for (var i = 0; i < QuizSeed.quizzes.length; i++) ...[
@@ -417,24 +464,35 @@ class ProfilePage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.settings_outlined,
-                                color: colorScheme.primary,
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Expanded(
-                                child: Text(
-                                  'Settings',
-                                  style: theme.textTheme.titleMedium,
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppSpacing.xs,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.settings_outlined,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Flexible(
+                                      child: Text(
+                                        'Settings',
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () => _openFullSettings(context),
-                                child: const Text('All Settings'),
-                              ),
-                            ],
+                                TextButton(
+                                  onPressed: () => _openFullSettings(context),
+                                  child: const Text('All Settings'),
+                                ),
+                              ],
+                            ),
                           ),
                           const Divider(height: 18),
                           Text(
@@ -450,15 +508,27 @@ class ProfilePage extends StatelessWidget {
                               segments: const [
                                 ButtonSegment(
                                   value: ThemeMode.system,
-                                  label: Text('System'),
+                                  label: Text(
+                                    'System',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 ButtonSegment(
                                   value: ThemeMode.light,
-                                  label: Text('Light'),
+                                  label: Text(
+                                    'Light',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 ButtonSegment(
                                   value: ThemeMode.dark,
-                                  label: Text('Dark'),
+                                  label: Text(
+                                    'Dark',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                               selected: {themeController.themeMode},
@@ -470,7 +540,6 @@ class ProfilePage extends StatelessWidget {
                           const SizedBox(height: AppSpacing.sm),
                           ListTile(
                             contentPadding: EdgeInsets.zero,
-                            dense: true,
                             leading: Icon(
                               syncController.isCloudConnected
                                   ? Icons.cloud_done_outlined

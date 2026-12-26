@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/animations/interactive_animations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 
 class QuickActionItem {
   const QuickActionItem({
@@ -33,8 +34,14 @@ class DashboardQuickActions extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 560;
-        final crossAxisCount = isWide ? actions.length : 2;
+        final textScale = ResponsiveLayout.textScaleOf(context);
+        final isWide = constraints.maxWidth >= 560 && textScale < 1.5;
+        final crossAxisCount = isWide
+            ? actions.length
+            : (constraints.maxWidth < 300 ||
+                    (textScale >= 1.75 && constraints.maxWidth < 400))
+                ? 1
+                : 2;
         final totalSpacing = AppSpacing.sm * (crossAxisCount - 1);
         final itemWidth = (constraints.maxWidth - totalSpacing) / crossAxisCount;
 
@@ -60,37 +67,42 @@ class DashboardQuickActions extends StatelessWidget {
                           horizontal: AppSpacing.sm,
                           vertical: AppSpacing.md,
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? colorScheme.primaryContainer
-                                    : AppColors.navyTint,
-                                borderRadius:
-                                    BorderRadius.circular(AppSpacing.radiusMd),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 74),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? colorScheme.primaryContainer
+                                      : AppColors.navyTint,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusMd,
+                                  ),
+                                ),
+                                child: Icon(
+                                  action.icon,
+                                  color: colorScheme.primary,
+                                  size: 21,
+                                ),
                               ),
-                              child: Icon(
-                                action.icon,
-                                color: colorScheme.primary,
-                                size: 21,
+                              const SizedBox(height: AppSpacing.xs + 2),
+                              Text(
+                                action.label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colorScheme.onSurface,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs + 2),
-                            Text(
-                              action.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

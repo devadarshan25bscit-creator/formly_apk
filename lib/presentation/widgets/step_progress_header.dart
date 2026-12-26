@@ -28,23 +28,29 @@ class StepProgressHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Step ${currentIndex + 1} of $total',
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: accentColor,
-                fontWeight: FontWeight.w700,
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              Text(
+                'Step ${currentIndex + 1} of $total',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: accentColor,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            Text(
-              '$percent% complete',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+              Text(
+                '$percent% complete',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         ClipRRect(
@@ -77,12 +83,14 @@ class StepProgressHeader extends StatelessWidget {
                 child: InkWell(
                   onTap: canTap ? () => onStepTap(index) : null,
                   borderRadius: BorderRadius.circular(999),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                     decoration: BoxDecoration(
                       color: isActive
                           ? accentColor
@@ -127,6 +135,7 @@ class StepProgressHeader extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
                   ),
                 ),
               );

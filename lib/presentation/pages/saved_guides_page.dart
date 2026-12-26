@@ -513,7 +513,6 @@ class _SavedGuideCard extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'Remove bookmark',
-                    visualDensity: VisualDensity.compact,
                     onPressed: onRemove,
                     icon: Icon(
                       Icons.bookmark_remove_outlined,

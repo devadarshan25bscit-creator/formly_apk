@@ -61,20 +61,20 @@ class FormTemplateCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
                           children: [
                             StatusBadge(
                               label: template.category.displayName,
                               color: accent,
                             ),
-                            if (completedCount > 0) ...[
-                              const SizedBox(width: 8),
+                            if (completedCount > 0)
                               StatusBadge(
                                 label: '$completedCount saved',
                                 color: colorScheme.secondary,
                                 icon: Icons.check_circle_outline_rounded,
                               ),
-                            ],
                           ],
                         ),
                         const SizedBox(height: 8),

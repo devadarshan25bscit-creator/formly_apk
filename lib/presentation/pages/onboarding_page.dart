@@ -145,13 +145,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     children: [
                       const FormlyLogo(size: 32),
                       const SizedBox(width: AppSpacing.xs + 2),
-                      Text(
-                        AppConstants.appName,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Text(
+                          AppConstants.appName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: AppSpacing.xs),
                       AnimatedOpacity(
                         opacity: _isLastSlide ? 0.0 : 1.0,
                         duration: const Duration(milliseconds: 200),

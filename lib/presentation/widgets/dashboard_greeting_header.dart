@@ -4,6 +4,7 @@ import '../../core/localization/app_strings.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 import 'formly_logo.dart';
 
 /// Time-aware navy gradient greeting header displayed at the top of the dashboard.
@@ -43,10 +44,11 @@ class DashboardGreetingHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isNarrow = ResponsiveLayout.isNarrowPhone(context);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.all(isNarrow ? AppSpacing.md : AppSpacing.xl),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
@@ -82,11 +84,11 @@ class DashboardGreetingHeader extends StatelessWidget {
                   children: [
                     Text(
                       '$_greeting, $_firstName',
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: AppColors.white,
-                        fontSize: 21,
+                        fontSize: isNarrow ? 19 : 21,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -192,21 +194,16 @@ class _HeaderStatPill extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: AppColors.white),
           const SizedBox(width: 7),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              color: AppColors.white.withValues(alpha: 0.84),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              '$value $label',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.white.withValues(alpha: 0.92),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

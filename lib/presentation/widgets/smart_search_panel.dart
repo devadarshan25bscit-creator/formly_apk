@@ -100,10 +100,10 @@ class SmartSearchPanel extends StatelessWidget {
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
-                        vertical: 2,
+                        vertical: 6,
                       ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(48, 44),
+                      tapTargetSize: MaterialTapTargetSize.padded,
                     ),
                     child: const Text('Clear all'),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../data/datasources/service_category_seed.dart';
@@ -146,7 +147,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
         final suggestions = _directoryController.getSuggestions(query);
 
         return SingleChildScrollView(
-          padding: AppSpacing.screenPadding,
+          padding: ResponsiveLayout.screenPaddingOf(context),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -335,28 +336,34 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                   const SizedBox(height: AppSpacing.md),
 
                   // Results count & active sort pill
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Showing ${forms.length} of $total form${total == 1 ? '' : 's'}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          'Showing ${forms.length} of $total form${total == 1 ? '' : 's'}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        query.trim().isNotEmpty &&
-                                _directoryController.sortOption ==
-                                    DirectorySortOption.popular
-                            ? 'Sorted by Best Match'
-                            : 'Sorted by ${_directoryController.sortOption.displayName}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          query.trim().isNotEmpty &&
+                                  _directoryController.sortOption ==
+                                      DirectorySortOption.popular
+                              ? 'Sorted by Best Match'
+                              : 'Sorted by ${_directoryController.sortOption.displayName}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm + 2),
 

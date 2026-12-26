@@ -252,7 +252,11 @@ class _AppShellPageState extends State<AppShellPage> {
           appBar: isWide
               ? null
               : AppBar(
-                  title: const Text(AppConstants.appName),
+                  title: const Text(
+                    AppConstants.appName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   actions: [
                     if (widget.languageController != null)
                       IconButton(
@@ -328,8 +332,11 @@ class _AppShellPageState extends State<AppShellPage> {
                     ),
                   ],
                 ),
-          body: isWide
-              ? Row(
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: isWide
+                ? Row(
                   children: [
                     NavigationRail(
                       selectedIndex: _selectedIndex,
@@ -406,6 +413,7 @@ class _AppShellPageState extends State<AppShellPage> {
                   ],
                 )
               : body,
+          ),
           bottomNavigationBar: isWide
               ? null
               : NavigationBar(

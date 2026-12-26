@@ -56,13 +56,15 @@ class GuideCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge(
                           label: guide.category.displayName,
                           color: accent,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           '${guide.readMinutes} min read',
                           style: theme.textTheme.labelSmall?.copyWith(

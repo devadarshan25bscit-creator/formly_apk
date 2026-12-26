@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/animations/interactive_animations.dart';
 import '../../core/animations/loading_effects.dart';
 import '../../core/constants/app_constants.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../domain/entities/form_submission_entity.dart';
@@ -94,7 +94,7 @@ class _HistoryPageState extends State<HistoryPage> {
       onRefresh: controller.refreshSubmissions,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.screenPadding,
+        padding: ResponsiveLayout.screenPaddingOf(context),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(

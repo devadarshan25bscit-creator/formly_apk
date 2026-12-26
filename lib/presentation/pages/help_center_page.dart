@@ -173,24 +173,26 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
                 const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var star = 1; star <= 5; star++)
-                      IconButton(
-                        onPressed: () => setDialogState(() => rating = star),
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          star <= rating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: star <= rating
-                              ? Colors.amber.shade600
-                              : Theme.of(context).colorScheme.outline,
-                          size: 28,
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (var star = 1; star <= 5; star++)
+                        IconButton(
+                          tooltip: 'Rate $star out of 5',
+                          onPressed: () => setDialogState(() => rating = star),
+                          icon: Icon(
+                            star <= rating
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            color: star <= rating
+                                ? Colors.amber.shade600
+                                : Theme.of(context).colorScheme.outline,
+                            size: 30,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Wrap(

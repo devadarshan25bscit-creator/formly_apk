@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/responsive_layout.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
 import '../../data/datasources/form_guide_seed.dart';
@@ -144,7 +145,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
       onRefresh: controller.refreshSubmissions,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: AppSpacing.screenPadding,
+        padding: ResponsiveLayout.screenPaddingOf(context),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -557,7 +558,13 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                 else
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 680 ? 3 : 2;
+                      final columns = ResponsiveLayout.adaptiveColumns(
+                        maxWidth: constraints.maxWidth,
+                        textScale: ResponsiveLayout.textScaleOf(context),
+                        compactCols: 2,
+                        mediumCols: 3,
+                        expandedCols: 3,
+                      );
                       final totalGap = AppSpacing.sm * (columns - 1);
                       final tileWidth =
                           (constraints.maxWidth - totalGap) / columns;
@@ -667,7 +674,9 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                 else
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final isWide = constraints.maxWidth >= 680;
+                      final textScale = ResponsiveLayout.textScaleOf(context);
+                      final isWide =
+                          constraints.maxWidth >= 680 && textScale < 1.5;
                       if (!isWide) {
                         return Column(
                           children: [

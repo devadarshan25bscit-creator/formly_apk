@@ -559,7 +559,6 @@ class _NotificationCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: 'Dismiss',
-                visualDensity: VisualDensity.compact,
                 onPressed: onDismiss,
                 icon: Icon(
                   Icons.close_rounded,
