@@ -63,81 +63,16 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
   }
 
   Future<void> _openSupportDialog() async {
-    final subjectCtrl = TextEditingController();
-    final messageCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final submitted = await showDialog<bool>(
+    final result = await showDialog<({String subject, String message})>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Contact Support'),
-        content: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Typical response time: within 24 hours.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: subjectCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Subject',
-                    hintText: 'e.g. Question about checklist sync',
-                  ),
-                  validator: (val) => (val?.trim().isEmpty ?? true)
-                      ? 'Subject is required'
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: messageCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'How can we help?',
-                    hintText: 'Describe your issue or question...',
-                  ),
-                  validator: (val) => (val?.trim().length ?? 0) < 10
-                      ? 'Enter at least 10 characters'
-                      : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.of(context).pop(true);
-              }
-            },
-            child: const Text('Send Request'),
-          ),
-        ],
-      ),
+      builder: (_) => const _SupportDialog(),
     );
 
-    final subject = subjectCtrl.text;
-    final message = messageCtrl.text;
-    subjectCtrl.dispose();
-    messageCtrl.dispose();
-
-    if (submitted == true) {
+    if (result != null) {
       final ticket = await widget.helpController.submitTicket(
         type: HelpTicketType.support,
-        subject: subject,
-        message: message,
+        subject: result.subject,
+        message: result.message,
       );
       if (mounted) {
         await showSuccessDialog(
@@ -154,101 +89,21 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
   }
 
   Future<void> _openFeedbackDialog() async {
-    final messageCtrl = TextEditingController();
-    var rating = 5;
-    var topic = 'Feature Idea';
-
-    final submitted = await showDialog<bool>(
+    final result =
+        await showDialog<({String message, int rating, String topic})>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Share Feedback'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'How helpful is Formly?',
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 6),
-                Center(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (var star = 1; star <= 5; star++)
-                        IconButton(
-                          tooltip: 'Rate $star out of 5',
-                          onPressed: () => setDialogState(() => rating = star),
-                          icon: Icon(
-                            star <= rating
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
-                            color: star <= rating
-                                ? Colors.amber.shade600
-                                : Theme.of(context).colorScheme.outline,
-                            size: 30,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: const [
-                    'Design',
-                    'Content',
-                    'Speed',
-                    'Feature Idea',
-                  ].map((item) {
-                    return ChoiceChip(
-                      label: Text(item),
-                      selected: topic == item,
-                      onSelected: (_) => setDialogState(() => topic = item),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextField(
-                  controller: messageCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Your feedback',
-                    hintText: 'Tell us what you love or want improved...',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Submit Feedback'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => const _FeedbackDialog(),
     );
 
-    final message = messageCtrl.text;
-    messageCtrl.dispose();
-
-    if (submitted == true) {
+    if (result != null) {
       final ticket = await widget.helpController.submitTicket(
         type: HelpTicketType.feedback,
-        subject: topic,
-        message: message.trim().isEmpty
-            ? 'Rated $rating / 5 stars ($topic)'
-            : message,
-        tag: topic,
-        rating: rating,
+        subject: result.topic,
+        message: result.message.trim().isEmpty
+            ? 'Rated ${result.rating} / 5 stars (${result.topic})'
+            : result.message,
+        tag: result.topic,
+        rating: result.rating,
       );
       if (mounted) {
         await showSuccessDialog(
@@ -256,7 +111,7 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
           badgeLabel: ticket.id,
           title: 'Thank You!',
           message:
-              'Your $rating-star feedback helps make Formly simpler for everyone.',
+              'Your ${result.rating}-star feedback helps make Formly simpler for everyone.',
           buttonLabel: 'Done',
         );
       }
@@ -264,107 +119,18 @@ class _HelpCenterPageState extends State<HelpCenterPage> {
   }
 
   Future<void> _openReportDialog() async {
-    final detailsCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    var selectedForm = DirectoryFormSeed.forms.first.title;
-    var issueType = 'Outdated Fee';
-
-    final submitted = await showDialog<bool>(
+    final result =
+        await showDialog<({String form, String issueType, String details})>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Report Information'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedForm,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Form / Guide',
-                    ),
-                    items: DirectoryFormSeed.forms
-                        .map(
-                          (f) => DropdownMenuItem(
-                            value: f.title,
-                            child: Text(
-                              f.title,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setDialogState(() => selectedForm = value);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: const [
-                      'Outdated Fee',
-                      'Broken Link',
-                      'Wrong Eligibility',
-                      'Typo / Error',
-                    ].map((item) {
-                      return ChoiceChip(
-                        label: Text(item),
-                        selected: issueType == item,
-                        onSelected: (_) =>
-                            setDialogState(() => issueType = item),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: detailsCtrl,
-                    maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'What needs correction?',
-                      hintText: 'Share the correct fee, link, or detail...',
-                    ),
-                    validator: (val) => (val?.trim().length ?? 0) < 8
-                        ? 'Enter at least 8 characters'
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() ?? false) {
-                  Navigator.of(context).pop(true);
-                }
-              },
-              child: const Text('Submit Report'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => const _ReportDialog(),
     );
 
-    final details = detailsCtrl.text;
-    detailsCtrl.dispose();
-
-    if (submitted == true) {
+    if (result != null) {
       final ticket = await widget.helpController.submitTicket(
         type: HelpTicketType.reportInfo,
-        subject: selectedForm,
-        message: details,
-        tag: issueType,
+        subject: result.form,
+        message: result.details,
+        tag: result.issueType,
       );
       if (mounted) {
         await showSuccessDialog(
@@ -810,6 +576,298 @@ class _SupportActionCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SupportDialog extends StatefulWidget {
+  const _SupportDialog();
+
+  @override
+  State<_SupportDialog> createState() => _SupportDialogState();
+}
+
+class _SupportDialogState extends State<_SupportDialog> {
+  final TextEditingController _subjectCtrl = TextEditingController();
+  final TextEditingController _messageCtrl = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _subjectCtrl.dispose();
+    _messageCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Contact Support'),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Typical response time: within 24 hours.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextFormField(
+                controller: _subjectCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Subject',
+                  hintText: 'e.g. Question about checklist sync',
+                ),
+                validator: (val) => (val?.trim().isEmpty ?? true)
+                    ? 'Subject is required'
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextFormField(
+                controller: _messageCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'How can we help?',
+                  hintText: 'Describe your issue or question...',
+                ),
+                validator: (val) => (val?.trim().length ?? 0) < 10
+                    ? 'Enter at least 10 characters'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop((
+                subject: _subjectCtrl.text,
+                message: _messageCtrl.text,
+              ));
+            }
+          },
+          child: const Text('Send Request'),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeedbackDialog extends StatefulWidget {
+  const _FeedbackDialog();
+
+  @override
+  State<_FeedbackDialog> createState() => _FeedbackDialogState();
+}
+
+class _FeedbackDialogState extends State<_FeedbackDialog> {
+  final TextEditingController _messageCtrl = TextEditingController();
+  int _rating = 5;
+  String _topic = 'Feature Idea';
+
+  @override
+  void dispose() {
+    _messageCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Share Feedback'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'How helpful is Formly?',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  for (var star = 1; star <= 5; star++)
+                    IconButton(
+                      tooltip: 'Rate $star out of 5',
+                      onPressed: () => setState(() => _rating = star),
+                      icon: Icon(
+                        star <= _rating
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        color: star <= _rating
+                            ? Colors.amber.shade600
+                            : Theme.of(context).colorScheme.outline,
+                        size: 30,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: const [
+                'Design',
+                'Content',
+                'Speed',
+                'Feature Idea',
+              ].map((item) {
+                return ChoiceChip(
+                  label: Text(item),
+                  selected: _topic == item,
+                  onSelected: (_) => setState(() => _topic = item),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _messageCtrl,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                labelText: 'Your feedback',
+                hintText: 'Tell us what you love or want improved...',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop((
+            message: _messageCtrl.text,
+            rating: _rating,
+            topic: _topic,
+          )),
+          child: const Text('Submit Feedback'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportDialog extends StatefulWidget {
+  const _ReportDialog();
+
+  @override
+  State<_ReportDialog> createState() => _ReportDialogState();
+}
+
+class _ReportDialogState extends State<_ReportDialog> {
+  final TextEditingController _detailsCtrl = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  String _selectedForm = DirectoryFormSeed.forms.first.title;
+  String _issueType = 'Outdated Fee';
+
+  @override
+  void dispose() {
+    _detailsCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Report Information'),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: _selectedForm,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Form / Guide',
+                ),
+                items: DirectoryFormSeed.forms
+                    .map(
+                      (f) => DropdownMenuItem(
+                        value: f.title,
+                        child: Text(
+                          f.title,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedForm = value);
+                  }
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: const [
+                  'Outdated Fee',
+                  'Broken Link',
+                  'Wrong Eligibility',
+                  'Typo / Error',
+                ].map((item) {
+                  return ChoiceChip(
+                    label: Text(item),
+                    selected: _issueType == item,
+                    onSelected: (_) => setState(() => _issueType = item),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextFormField(
+                controller: _detailsCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'What needs correction?',
+                  hintText: 'Share the correct fee, link, or detail...',
+                ),
+                validator: (val) => (val?.trim().length ?? 0) < 8
+                    ? 'Enter at least 8 characters'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop((
+                form: _selectedForm,
+                issueType: _issueType,
+                details: _detailsCtrl.text,
+              ));
+            }
+          },
+          child: const Text('Submit Report'),
+        ),
+      ],
     );
   }
 }

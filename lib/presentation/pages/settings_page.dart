@@ -122,7 +122,9 @@ class SettingsPage extends StatelessWidget {
                                     Text(
                                       isGuest
                                           ? 'Browsing locally without an account'
-                                          : user!.email,
+                                          : (user?.email ?? ''),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style:
                                           theme.textTheme.bodySmall?.copyWith(
                                         color: colorScheme.onSurfaceVariant,

@@ -105,83 +105,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Future<void> _showAddReminderDialog() async {
-    final titleController = TextEditingController();
-    final noteController = TextEditingController();
-    var selectedDate = DateTime.now().add(const Duration(days: 1));
-
-    final added = await showDialog<bool>(
+    final result = await showDialog<({String title, String note, DateTime due})>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Add Reminder'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: titleController,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Reminder title',
-                  hintText: 'e.g. Upload electricity bill',
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: noteController,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Note (optional)',
-                  hintText: 'Any extra detail to remember',
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: selectedDate,
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                  );
-                  if (picked != null) {
-                    setDialogState(() => selectedDate = picked);
-                  }
-                },
-                icon: const Icon(Icons.calendar_today_outlined, size: 17),
-                label: Text('Due: ${DateFormatter.formatDate(selectedDate)}'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Save Reminder'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => const _AddReminderDialog(),
     );
 
-    final title = titleController.text.trim();
-    final note = noteController.text.trim();
-    titleController.dispose();
-    noteController.dispose();
-
-    if (added == true && title.isNotEmpty) {
+    if (result != null && result.title.isNotEmpty) {
       await widget.notificationsController.addReminder(
-        title: title,
-        note: note,
-        dueDate: selectedDate,
+        title: result.title,
+        note: result.note,
+        dueDate: result.due,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Reminder saved: "$title".')),
+          SnackBar(content: Text('Reminder saved: "${result.title}".')),
         );
       }
     }
@@ -570,6 +507,87 @@ class _NotificationCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AddReminderDialog extends StatefulWidget {
+  const _AddReminderDialog();
+
+  @override
+  State<_AddReminderDialog> createState() => _AddReminderDialogState();
+}
+
+class _AddReminderDialogState extends State<_AddReminderDialog> {
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _noteController = TextEditingController();
+  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Reminder'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _titleController,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Reminder title',
+              hintText: 'e.g. Upload electricity bill',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _noteController,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Note (optional)',
+              hintText: 'Any extra detail to remember',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: _selectedDate,
+                firstDate: DateTime.now(),
+                lastDate: DateTime.now().add(const Duration(days: 365)),
+              );
+              if (picked != null && mounted) {
+                setState(() => _selectedDate = picked);
+              }
+            },
+            icon: const Icon(Icons.calendar_today_outlined, size: 17),
+            label: Text('Due: ${DateFormatter.formatDate(_selectedDate)}'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop((
+            title: _titleController.text.trim(),
+            note: _noteController.text.trim(),
+            due: _selectedDate,
+          )),
+          child: const Text('Save Reminder'),
+        ),
+      ],
     );
   }
 }

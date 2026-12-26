@@ -116,10 +116,12 @@ class SubmissionDetailPage extends StatelessWidget {
                               color: colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              'Submitted ${DateFormatter.formatDateTime(submission.submittedAt)}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                            Expanded(
+                              child: Text(
+                                'Submitted ${DateFormatter.formatDateTime(submission.submittedAt)}',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ],
