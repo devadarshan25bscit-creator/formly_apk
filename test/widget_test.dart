@@ -314,4 +314,39 @@ void main() {
     expect(find.text('Correct Example'), findsNothing);
     expect(find.text('Common Mistake'), findsWidgets);
   });
+
+  testWidgets('MCQ quiz provides instant feedback, explanation, and score',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    final quizCard = find.text('Practice Quizzes');
+    await tester.ensureVisible(quizCard);
+    await tester.pumpAndSettle();
+    await tester.tap(quizCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test Your Form Readiness'), findsOneWidget);
+    await tester.tap(find.text('Identity & KYC Basics'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 5'), findsOneWidget);
+    await tester.tap(find.text('Exactly as printed on your Aadhaar card'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
+    expect(find.text('Next Question'), findsOneWidget);
+
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 2 of 5'), findsOneWidget);
+  });
 }

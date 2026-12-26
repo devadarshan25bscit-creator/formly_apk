@@ -33,6 +33,7 @@ class _FormlyAppState extends State<FormlyApp> {
       searchHistoryController: widget.locator.searchHistoryController,
       guideProgressController: widget.locator.guideProgressController,
       checklistController: widget.locator.checklistController,
+      quizScoreController: widget.locator.quizScoreController,
       onSignedOut: _goToLogin,
     );
   }

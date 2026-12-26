@@ -7,6 +7,7 @@ import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import '../controllers/quiz_score_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/formly_logo.dart';
@@ -27,6 +28,7 @@ class AppShellPage extends StatefulWidget {
     required this.searchHistoryController,
     required this.guideProgressController,
     required this.checklistController,
+    required this.quizScoreController,
     required this.onSignedOut,
   });
 
@@ -36,6 +38,7 @@ class AppShellPage extends StatefulWidget {
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
   final DocumentChecklistController checklistController;
+  final QuizScoreController quizScoreController;
   final VoidCallback onSignedOut;
 
   @override
@@ -108,6 +111,7 @@ class _AppShellPageState extends State<AppShellPage> {
               authController: widget.authController,
               guideProgressController: widget.guideProgressController,
               checklistController: widget.checklistController,
+              quizScoreController: widget.quizScoreController,
               onStartTemplate: _openWizard,
               onOpenHistory: () => setState(() => _selectedIndex = 2),
               onOpenDirectory: () => setState(() => _selectedIndex = 1),

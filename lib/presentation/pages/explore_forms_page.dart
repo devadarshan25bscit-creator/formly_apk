@@ -13,6 +13,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
+import '../controllers/quiz_score_controller.dart';
 import '../widgets/category_style.dart';
 import '../widgets/dashboard_greeting_header.dart';
 import '../widgets/dashboard_quick_actions.dart';
@@ -22,6 +23,7 @@ import '../widgets/service_category_card.dart';
 import 'document_checklist_page.dart';
 import 'eligibility_checker_page.dart';
 import 'interactive_guide_page.dart';
+import 'quizzes_page.dart';
 import 'sample_forms_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
@@ -33,6 +35,7 @@ class ExploreFormsPage extends StatefulWidget {
     required this.authController,
     this.guideProgressController,
     this.checklistController,
+    this.quizScoreController,
     required this.onStartTemplate,
     required this.onOpenHistory,
     this.onOpenDirectory,
@@ -42,6 +45,7 @@ class ExploreFormsPage extends StatefulWidget {
   final AuthController authController;
   final GuideProgressController? guideProgressController;
   final DocumentChecklistController? checklistController;
+  final QuizScoreController? quizScoreController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
   final VoidCallback onOpenHistory;
   final VoidCallback? onOpenDirectory;
@@ -334,6 +338,68 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                     ),
                   ),
                 ),
+                if (widget.quizScoreController != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  // Practice MCQ Quizzes Spotlight Card
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => QuizzesPage(
+                              scoreController: widget.quizScoreController!,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: AppSpacing.compactCardPadding,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primaryContainer,
+                                borderRadius:
+                                    BorderRadius.circular(AppSpacing.radiusMd),
+                              ),
+                              child: Icon(
+                                Icons.quiz_outlined,
+                                color: colorScheme.primary,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm + 2),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Practice Quizzes',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    'Interactive MCQs with instant feedback & explanations.',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              color: colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
 
                 // 4. Service Categories (6 attractive cards)

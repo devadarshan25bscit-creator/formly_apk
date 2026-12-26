@@ -14,6 +14,7 @@ import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/document_checklist_controller.dart';
 import '../presentation/controllers/guide_progress_controller.dart';
+import '../presentation/controllers/quiz_score_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
 import '../presentation/controllers/search_history_controller.dart';
@@ -27,6 +28,7 @@ class ServiceLocator {
     required this.searchHistoryController,
     required this.guideProgressController,
     required this.checklistController,
+    required this.quizScoreController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -43,6 +45,7 @@ class ServiceLocator {
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
   final DocumentChecklistController checklistController;
+  final QuizScoreController quizScoreController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -75,6 +78,9 @@ class ServiceLocator {
         DocumentChecklistController(prefs: sharedPrefs);
     await checklistController.load();
 
+    final quizScoreController = QuizScoreController(prefs: sharedPrefs);
+    await quizScoreController.load();
+
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
     );
@@ -103,6 +109,7 @@ class ServiceLocator {
       searchHistoryController: searchHistoryController,
       guideProgressController: guideProgressController,
       checklistController: checklistController,
+      quizScoreController: quizScoreController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,
