@@ -5,11 +5,13 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/status_badge.dart';
+import '../../data/datasources/sample_form_seed.dart';
 import '../../domain/entities/directory_form_entity.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import 'document_checklist_page.dart';
 import 'interactive_guide_page.dart';
+import 'sample_forms_page.dart';
 
 /// Full detailed guide page displaying Purpose, Eligibility, Required Documents
 /// (interactive checklist), Fees & Processing, Instructions, and Official Links.
@@ -65,6 +67,22 @@ class _FormDetailPageState extends State<FormDetailPage> {
           ],
         ),
       ),
+    );
+  }
+
+  void _openMatchingSample() {
+    for (final sample in SampleFormSeed.samples) {
+      if (sample.linkedDirectoryFormId == widget.form.id) {
+        Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => SampleFormDetailPage(sample: sample),
+          ),
+        );
+        return;
+      }
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const SampleFormsPage()),
     );
   }
 
@@ -548,6 +566,15 @@ class _FormDetailPageState extends State<FormDetailPage> {
                                   size: 19,
                                 ),
                                 label: const Text('Start Step-by-Step Guide'),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              OutlinedButton.icon(
+                                onPressed: _openMatchingSample,
+                                icon: const Icon(
+                                  Icons.menu_book_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('View Sample Form'),
                               ),
                             ],
                           ],

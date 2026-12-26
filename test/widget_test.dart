@@ -282,4 +282,36 @@ void main() {
     expect(find.text('Scholarship Application'), findsOneWidget);
     expect(find.text('Eligible'), findsWidgets);
   });
+
+  testWidgets('Sample forms display explanations, examples, and common mistakes',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    final sampleCard = find.text('Sample Forms');
+    await tester.ensureVisible(sampleCard);
+    await tester.pumpAndSettle();
+    await tester.tap(sampleCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Annotated Sample Forms'), findsOneWidget);
+    await tester.tap(find.text('Aadhaar Address Update'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct Example'), findsWidgets);
+    expect(find.text('Common Mistake'), findsWidgets);
+
+    // Toggle Mistakes Only view
+    await tester.tap(find.text('Mistakes Only'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct Example'), findsNothing);
+    expect(find.text('Common Mistake'), findsWidgets);
+  });
 }

@@ -22,6 +22,7 @@ import '../widgets/service_category_card.dart';
 import 'document_checklist_page.dart';
 import 'eligibility_checker_page.dart';
 import 'interactive_guide_page.dart';
+import 'sample_forms_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
 /// popular forms, and recent preparation guides.
@@ -257,6 +258,65 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                                 ),
                                 Text(
                                   'Check age, income & residence for instant preliminary results.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: colorScheme.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+
+                // Sample Application Forms Spotlight Card
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => const SampleFormsPage(),
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: AppSpacing.compactCardPadding,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: colorScheme.primaryContainer,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusMd),
+                            ),
+                            child: Icon(
+                              Icons.description_outlined,
+                              color: colorScheme.primary,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm + 2),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Sample Forms',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                Text(
+                                  'Field explanations, correct examples & common mistakes.',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
