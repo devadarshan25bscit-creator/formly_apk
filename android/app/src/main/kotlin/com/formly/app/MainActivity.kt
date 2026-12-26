@@ -1,4 +1,4 @@
-package com.formly.formly
+package com.formly.app
 
 import io.flutter.embedding.android.FlutterActivity
 
