@@ -248,7 +248,11 @@ void main() {
     // Switch to Settings tab and change theme mode to Dark
     await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
+    expect(find.text('Firebase Cloud Sync'), findsOneWidget);
+    final darkBtn = find.text('Dark');
+    await tester.ensureVisible(darkBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(darkBtn);
     await tester.pumpAndSettle();
     expect(locator.themeController.themeMode, ThemeMode.dark);
   });

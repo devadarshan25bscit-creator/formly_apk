@@ -75,6 +75,10 @@ class QuizScoreController extends ChangeNotifier {
     await prefs.remove(AppConstants.quizScoresStorageKey);
   }
 
+  Map<String, Map<String, dynamic>> exportMap() => _records.map(
+        (key, value) => MapEntry(key, value.toJson()),
+      );
+
   Future<void> _save() async {
     final prefs = await _instance;
     final payload = _records.map(

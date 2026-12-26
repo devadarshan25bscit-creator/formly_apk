@@ -10,6 +10,7 @@ import '../controllers/guide_progress_controller.dart';
 import '../controllers/notifications_controller.dart';
 import '../controllers/quiz_score_controller.dart';
 import '../controllers/saved_guides_controller.dart';
+import '../controllers/sync_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/formly_logo.dart';
@@ -35,6 +36,7 @@ class AppShellPage extends StatefulWidget {
     required this.quizScoreController,
     required this.savedGuidesController,
     required this.notificationsController,
+    required this.syncController,
     required this.onSignedOut,
   });
 
@@ -47,6 +49,7 @@ class AppShellPage extends StatefulWidget {
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
   final NotificationsController notificationsController;
+  final SyncController syncController;
   final VoidCallback onSignedOut;
 
   @override
@@ -178,6 +181,7 @@ class _AppShellPageState extends State<AppShellPage> {
               themeController: widget.themeController,
               homeController: widget.homeController,
               authController: widget.authController,
+              syncController: widget.syncController,
               onSignedOut: widget.onSignedOut,
             ),
           ],

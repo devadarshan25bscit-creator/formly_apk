@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/utils/date_formatter.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/status_badge.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/home_controller.dart';
+import '../controllers/sync_controller.dart';
 import 'onboarding_page.dart';
 
 /// Application settings: theme preference, local storage, and app info.
@@ -16,12 +19,14 @@ class SettingsPage extends StatelessWidget {
     required this.themeController,
     required this.homeController,
     required this.authController,
+    this.syncController,
     required this.onSignedOut,
   });
 
   final ThemeController themeController;
   final HomeController homeController;
   final AuthController authController;
+  final SyncController? syncController;
   final VoidCallback onSignedOut;
 
   Future<void> _confirmClearAll(BuildContext context) async {
@@ -157,6 +162,94 @@ class SettingsPage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
+              if (syncController != null) ...[
+                ListenableBuilder(
+                  listenable: syncController!,
+                  builder: (context, _) {
+                    final sync = syncController!;
+                    final connected = sync.isCloudConnected;
+                    return Card(
+                      child: Padding(
+                        padding: AppSpacing.cardPadding,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  connected
+                                      ? Icons.cloud_done_outlined
+                                      : Icons.cloud_off_outlined,
+                                  color: connected
+                                      ? AppColors.success
+                                      : colorScheme.primary,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Firebase Cloud Sync',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                ),
+                                StatusBadge(
+                                  label: connected ? 'Connected' : 'Local Mode',
+                                  color: connected
+                                      ? AppColors.success
+                                      : colorScheme.secondary,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              sync.statusMessage,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            if (sync.lastSyncedAt != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                'Last synced: ${DateFormatter.formatDateTime(sync.lastSyncedAt!)}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.md),
+                            OutlinedButton.icon(
+                              onPressed: sync.isSyncing
+                                  ? null
+                                  : () async {
+                                      await sync.syncNow();
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(sync.statusMessage),
+                                        ),
+                                      );
+                                    },
+                              icon: sync.isSyncing
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.sync_rounded, size: 18),
+                              label: Text(
+                                sync.isSyncing ? 'Syncing...' : 'Sync Now',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
               Card(
                 child: Padding(
                   padding: AppSpacing.cardPadding,

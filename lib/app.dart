@@ -36,6 +36,7 @@ class _FormlyAppState extends State<FormlyApp> {
       quizScoreController: widget.locator.quizScoreController,
       savedGuidesController: widget.locator.savedGuidesController,
       notificationsController: widget.locator.notificationsController,
+      syncController: widget.locator.syncController,
       onSignedOut: _goToLogin,
     );
   }

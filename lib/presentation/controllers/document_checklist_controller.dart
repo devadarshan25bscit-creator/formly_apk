@@ -79,6 +79,10 @@ class DocumentChecklistController extends ChangeNotifier {
     }
   }
 
+  Map<String, List<int>> exportMap() => _checkedByForm.map(
+        (key, value) => MapEntry(key, value.toList()..sort()),
+      );
+
   Future<void> _save() async {
     final prefs = await _instance;
     final payload = _checkedByForm.map(

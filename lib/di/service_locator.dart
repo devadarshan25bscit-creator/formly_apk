@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/theme/theme_controller.dart';
+import '../data/datasources/firestore_sync_service.dart';
 import '../data/datasources/submission_local_datasource.dart';
 import '../data/repositories/form_template_repository_impl.dart';
 import '../data/repositories/submission_repository_impl.dart';
@@ -17,6 +18,7 @@ import '../presentation/controllers/guide_progress_controller.dart';
 import '../presentation/controllers/notifications_controller.dart';
 import '../presentation/controllers/quiz_score_controller.dart';
 import '../presentation/controllers/saved_guides_controller.dart';
+import '../presentation/controllers/sync_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
 import '../presentation/controllers/search_history_controller.dart';
@@ -33,6 +35,7 @@ class ServiceLocator {
     required this.quizScoreController,
     required this.savedGuidesController,
     required this.notificationsController,
+    required this.syncController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -52,6 +55,7 @@ class ServiceLocator {
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
   final NotificationsController notificationsController;
+  final SyncController syncController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -93,6 +97,15 @@ class ServiceLocator {
     final notificationsController = NotificationsController(prefs: sharedPrefs);
     await notificationsController.load();
 
+    final syncController = SyncController(
+      cloudRepository: FirestoreSyncService(),
+      authController: authController,
+      savedGuidesController: savedGuidesController,
+      checklistController: checklistController,
+      guideProgressController: guideProgressController,
+      quizScoreController: quizScoreController,
+    );
+
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
     );
@@ -124,6 +137,7 @@ class ServiceLocator {
       quizScoreController: quizScoreController,
       savedGuidesController: savedGuidesController,
       notificationsController: notificationsController,
+      syncController: syncController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

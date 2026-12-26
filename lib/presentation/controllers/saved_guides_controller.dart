@@ -134,6 +134,12 @@ class SavedGuidesController extends ChangeNotifier {
     await _save();
   }
 
+  Map<String, String> exportSavedMap() =>
+      Map<String, String>.from(_savedFormToCollection);
+
+  List<String> exportCustomCollections() =>
+      List<String>.from(_customCollections);
+
   Future<void> _save() async {
     final prefs = await _instance;
     final payload = {
