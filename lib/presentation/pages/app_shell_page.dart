@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_strings.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../domain/entities/form_submission_entity.dart';
 import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
@@ -30,6 +33,7 @@ class AppShellPage extends StatefulWidget {
     super.key,
     required this.homeController,
     required this.themeController,
+    this.languageController,
     required this.authController,
     required this.searchHistoryController,
     required this.guideProgressController,
@@ -44,6 +48,7 @@ class AppShellPage extends StatefulWidget {
 
   final HomeController homeController;
   final ThemeController themeController;
+  final LanguageController? languageController;
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
@@ -149,9 +154,15 @@ class _AppShellPageState extends State<AppShellPage> {
         MediaQuery.sizeOf(context).width >= AppConstants.wideBreakpoint;
 
     return ListenableBuilder(
-      listenable: widget.homeController,
+      listenable: Listenable.merge([
+        widget.homeController,
+        if (widget.languageController != null) widget.languageController!,
+      ]),
       builder: (context, _) {
         final historyCount = widget.homeController.submissions.length;
+        final activeLang =
+            widget.languageController?.language ?? AppLanguage.english;
+        final strings = AppStrings.of(activeLang);
 
         final body = IndexedStack(
           index: _selectedIndex,
@@ -159,6 +170,7 @@ class _AppShellPageState extends State<AppShellPage> {
             ExploreFormsPage(
               controller: widget.homeController,
               authController: widget.authController,
+              languageController: widget.languageController,
               guideProgressController: widget.guideProgressController,
               checklistController: widget.checklistController,
               quizScoreController: widget.quizScoreController,
@@ -190,6 +202,7 @@ class _AppShellPageState extends State<AppShellPage> {
               guideProgressController: widget.guideProgressController,
               syncController: widget.syncController,
               helpCenterController: widget.helpCenterController,
+              languageController: widget.languageController,
               onSignedOut: widget.onSignedOut,
               onOpenDirectory: () => setState(() => _selectedIndex = 1),
               onStartTemplateId: (templateId) {
@@ -202,15 +215,15 @@ class _AppShellPageState extends State<AppShellPage> {
         );
 
         final destinations = [
-          const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Home',
+          NavigationDestination(
+            icon: const Icon(Icons.explore_outlined),
+            selectedIcon: const Icon(Icons.explore_rounded),
+            label: strings.navHome,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.folder_copy_outlined),
-            selectedIcon: Icon(Icons.folder_copy_rounded),
-            label: 'Directory',
+          NavigationDestination(
+            icon: const Icon(Icons.folder_copy_outlined),
+            selectedIcon: const Icon(Icons.folder_copy_rounded),
+            label: strings.navDirectory,
           ),
           NavigationDestination(
             icon: Badge(
@@ -223,12 +236,12 @@ class _AppShellPageState extends State<AppShellPage> {
               label: Text('$historyCount'),
               child: const Icon(Icons.history_rounded),
             ),
-            label: 'History',
+            label: strings.navHistory,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: strings.navProfile,
           ),
         ];
 
@@ -238,6 +251,17 @@ class _AppShellPageState extends State<AppShellPage> {
               : AppBar(
                   title: const Text(AppConstants.appName),
                   actions: [
+                    if (widget.languageController != null)
+                      IconButton(
+                        tooltip: strings.selectLanguage,
+                        icon: const Icon(Icons.translate_rounded),
+                        onPressed: () {
+                          showLanguageSelectorSheet(
+                            context: context,
+                            languageController: widget.languageController!,
+                          );
+                        },
+                      ),
                     ListenableBuilder(
                       listenable: Listenable.merge([
                         widget.notificationsController,
@@ -344,15 +368,15 @@ class _AppShellPageState extends State<AppShellPage> {
                         ),
                       ),
                       destinations: [
-                        const NavigationRailDestination(
-                          icon: Icon(Icons.explore_outlined),
-                          selectedIcon: Icon(Icons.explore_rounded),
-                          label: Text('Home'),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.explore_outlined),
+                          selectedIcon: const Icon(Icons.explore_rounded),
+                          label: Text(strings.navHome),
                         ),
-                        const NavigationRailDestination(
-                          icon: Icon(Icons.folder_copy_outlined),
-                          selectedIcon: Icon(Icons.folder_copy_rounded),
-                          label: Text('Directory'),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.folder_copy_outlined),
+                          selectedIcon: const Icon(Icons.folder_copy_rounded),
+                          label: Text(strings.navDirectory),
                         ),
                         NavigationRailDestination(
                           icon: Badge(
@@ -365,12 +389,12 @@ class _AppShellPageState extends State<AppShellPage> {
                             label: Text('$historyCount'),
                             child: const Icon(Icons.history_rounded),
                           ),
-                          label: const Text('History'),
+                          label: Text(strings.navHistory),
                         ),
-                        const NavigationRailDestination(
-                          icon: Icon(Icons.person_outline_rounded),
-                          selectedIcon: Icon(Icons.person_rounded),
-                          label: Text('Profile'),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.person_outline_rounded),
+                          selectedIcon: const Icon(Icons.person_rounded),
+                          label: Text(strings.navProfile),
                         ),
                       ],
                     ),

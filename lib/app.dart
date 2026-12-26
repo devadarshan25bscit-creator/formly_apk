@@ -29,6 +29,7 @@ class _FormlyAppState extends State<FormlyApp> {
     return AppShellPage(
       homeController: widget.locator.homeController,
       themeController: widget.locator.themeController,
+      languageController: widget.locator.languageController,
       authController: widget.locator.authController,
       searchHistoryController: widget.locator.searchHistoryController,
       guideProgressController: widget.locator.guideProgressController,
@@ -78,12 +79,16 @@ class _FormlyAppState extends State<FormlyApp> {
             : _buildLoginPage();
 
     return ListenableBuilder(
-      listenable: locator.themeController,
+      listenable: Listenable.merge([
+        locator.themeController,
+        locator.languageController,
+      ]),
       builder: (context, _) {
         return MaterialApp(
           navigatorKey: _navigatorKey,
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
+          locale: locator.languageController.locale,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: locator.themeController.themeMode,

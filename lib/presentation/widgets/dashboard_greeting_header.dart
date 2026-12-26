@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_strings.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import 'formly_logo.dart';
@@ -14,6 +16,7 @@ class DashboardGreetingHeader extends StatelessWidget {
     required this.templateCount,
     required this.submissionCount,
     required this.onViewHistory,
+    this.language = AppLanguage.english,
     this._now,
   });
 
@@ -23,13 +26,12 @@ class DashboardGreetingHeader extends StatelessWidget {
   final int templateCount;
   final int submissionCount;
   final VoidCallback onViewHistory;
+  final AppLanguage language;
   final DateTime? _now;
 
   String get _greeting {
     final hour = (_now ?? DateTime.now()).hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    return AppStrings.of(language).greetingForHour(hour);
   }
 
   String get _firstName {
@@ -91,7 +93,7 @@ class DashboardGreetingHeader extends StatelessWidget {
                     Text(
                       isGuest
                           ? 'Guest workspace · ready offline'
-                          : 'forms made simple',
+                          : AppStrings.of(language).tagline,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(

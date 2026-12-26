@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_strings.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state_view.dart';
 import '../../core/widgets/section_header.dart';
@@ -35,6 +37,7 @@ class ExploreFormsPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.authController,
+    this.languageController,
     this.guideProgressController,
     this.checklistController,
     this.quizScoreController,
@@ -46,6 +49,7 @@ class ExploreFormsPage extends StatefulWidget {
 
   final HomeController controller;
   final AuthController authController;
+  final LanguageController? languageController;
   final GuideProgressController? guideProgressController;
   final DocumentChecklistController? checklistController;
   final QuizScoreController? quizScoreController;
@@ -126,6 +130,9 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
     final templates = _visibleTemplates();
     final guides = _visibleGuides();
     final serviceCategories = _visibleServiceCategories();
+    final activeLang =
+        widget.languageController?.language ?? AppLanguage.english;
+    final strings = AppStrings.of(activeLang);
 
     return RefreshIndicator(
       onRefresh: controller.refreshSubmissions,
@@ -151,6 +158,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                       isGuest: user?.isGuest ?? true,
                       templateCount: controller.templates.length,
                       submissionCount: controller.submissions.length,
+                      language: activeLang,
                       onViewHistory: widget.onOpenHistory,
                     );
                   },
@@ -162,7 +170,7 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                   controller: _searchController,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   decoration: InputDecoration(
-                    hintText: 'Search forms, guides, or categories...',
+                    hintText: strings.searchHint,
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -179,30 +187,30 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                 const SizedBox(height: AppSpacing.xl),
 
                 // 3. Quick Actions
-                const SectionHeader(
-                  title: 'Quick Actions',
-                  subtitle: 'Jump straight into your most-used workflows.',
+                SectionHeader(
+                  title: strings.quickActions,
+                  subtitle: strings.quickActionsSubtitle,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DashboardQuickActions(
                   actions: [
                     QuickActionItem(
-                      label: 'New Profile',
+                      label: strings.newProfile,
                       icon: Icons.person_add_alt_1_outlined,
                       onTap: () => _launchById('profile_setup'),
                     ),
                     QuickActionItem(
-                      label: 'Feedback',
+                      label: strings.feedback,
                       icon: Icons.rate_review_outlined,
                       onTap: () => _launchById('product_feedback'),
                     ),
                     QuickActionItem(
-                      label: 'Survey',
+                      label: strings.survey,
                       icon: Icons.poll_outlined,
                       onTap: () => _launchById('community_survey'),
                     ),
                     QuickActionItem(
-                      label: 'Checklists',
+                      label: strings.checklists,
                       icon: Icons.checklist_rounded,
                       onTap: () {
                         final checklist = widget.checklistController;

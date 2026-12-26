@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/localization/language_controller.dart';
 import '../core/theme/theme_controller.dart';
 import '../data/datasources/firestore_sync_service.dart';
 import '../data/datasources/submission_local_datasource.dart';
@@ -28,6 +29,7 @@ import '../presentation/controllers/search_history_controller.dart';
 class ServiceLocator {
   ServiceLocator({
     required this.themeController,
+    required this.languageController,
     required this.onboardingController,
     required this.authController,
     required this.searchHistoryController,
@@ -49,6 +51,7 @@ class ServiceLocator {
   });
 
   final ThemeController themeController;
+  final LanguageController languageController;
   final OnboardingController onboardingController;
   final AuthController authController;
   final SearchHistoryController searchHistoryController;
@@ -74,6 +77,9 @@ class ServiceLocator {
 
     final themeController = ThemeController(prefs: sharedPrefs);
     await themeController.load();
+
+    final languageController = LanguageController(prefs: sharedPrefs);
+    await languageController.load();
 
     final onboardingController = OnboardingController(prefs: sharedPrefs);
     await onboardingController.load();
@@ -135,6 +141,7 @@ class ServiceLocator {
 
     return ServiceLocator(
       themeController: themeController,
+      languageController: languageController,
       onboardingController: onboardingController,
       authController: authController,
       searchHistoryController: searchHistoryController,

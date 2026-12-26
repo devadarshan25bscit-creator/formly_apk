@@ -21,6 +21,7 @@ class AppConstants {
   static const String savedGuidesStorageKey = 'formly_saved_guides_v1';
   static const String notificationsStorageKey = 'formly_notifications_v1';
   static const String helpTicketsStorageKey = 'formly_help_tickets_v1';
+  static const String appLanguageStorageKey = 'formly_app_language_v1';
 
   // Responsive layout breakpoints
   static const double wideBreakpoint = 840;

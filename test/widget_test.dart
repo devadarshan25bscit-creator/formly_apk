@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:formly/app.dart';
 import 'package:formly/core/constants/app_constants.dart';
+import 'package:formly/core/localization/language_controller.dart';
 import 'package:formly/di/service_locator.dart';
 import 'package:formly/domain/entities/auth_user_entity.dart';
 import 'package:formly/presentation/widgets/formly_logo.dart';
@@ -506,5 +507,37 @@ void main() {
       find.text('Does Formly work without an internet connection?'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Language selector switches between English, Tamil, and Hindi',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    await tester.tap(find.byTooltip('Select Language'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('தமிழ்'), findsOneWidget);
+    expect(find.text('हिन्दी'), findsOneWidget);
+
+    await tester.tap(find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(locator.languageController.language, AppLanguage.tamil);
+    expect(find.text('முகப்பு'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('மொழியைத் தேர்வுசெய்க'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('हिन्दी'));
+    await tester.pumpAndSettle();
+    expect(locator.languageController.language, AppLanguage.hindi);
+    expect(find.text('होम'), findsOneWidget);
   });
 }

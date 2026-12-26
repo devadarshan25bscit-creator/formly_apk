@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_strings.dart';
+import '../../core/localization/language_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/widgets/language_selector_sheet.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../data/datasources/directory_form_seed.dart';
 import '../../data/datasources/quiz_seed.dart';
@@ -36,6 +39,7 @@ class ProfilePage extends StatelessWidget {
     required this.guideProgressController,
     required this.syncController,
     this.helpCenterController,
+    this.languageController,
     required this.onSignedOut,
     required this.onOpenDirectory,
     required this.onStartTemplateId,
@@ -50,6 +54,7 @@ class ProfilePage extends StatelessWidget {
   final GuideProgressController guideProgressController;
   final SyncController syncController;
   final HelpCenterController? helpCenterController;
+  final LanguageController? languageController;
   final VoidCallback onSignedOut;
   final VoidCallback onOpenDirectory;
   final ValueChanged<String> onStartTemplateId;
@@ -140,8 +145,12 @@ class ProfilePage extends StatelessWidget {
         checklistController,
         themeController,
         syncController,
+        ?languageController,
       ]),
       builder: (context, _) {
+        final strings = AppStrings.of(
+          languageController?.language ?? AppLanguage.english,
+        );
         final user = authController.currentUser;
         final isGuest = user?.isGuest ?? true;
         final savedCount = savedGuidesController.savedCount;
@@ -482,6 +491,31 @@ class ProfilePage extends StatelessWidget {
                             ),
                             onTap: () => _openFullSettings(context),
                           ),
+                          if (languageController != null) ...[
+                            const Divider(height: 1),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              leading: Icon(
+                                Icons.translate_rounded,
+                                color: colorScheme.primary,
+                              ),
+                              title: Text(strings.languageTitle),
+                              subtitle: Text(
+                                '${languageController!.language.nativeName} (${languageController!.language.englishName})',
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                              ),
+                              onTap: () {
+                                showLanguageSelectorSheet(
+                                  context: context,
+                                  languageController: languageController!,
+                                );
+                              },
+                            ),
+                          ],
                           if (helpCenterController != null) ...[
                             const Divider(height: 1),
                             ListTile(
@@ -529,7 +563,7 @@ class ProfilePage extends StatelessWidget {
                       isGuest ? Icons.login_rounded : Icons.logout_rounded,
                       size: 19,
                     ),
-                    label: Text(isGuest ? 'Exit Guest & Sign In' : 'Log Out'),
+                    label: Text(isGuest ? strings.exitGuest : strings.logOut),
                   ),
                 ],
               ),
