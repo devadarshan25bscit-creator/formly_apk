@@ -391,4 +391,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(locator.savedGuidesController.isSaved('dir_aadhaar_update'), isFalse);
   });
+
+  testWidgets('Notifications center shows checklists, saved guides, and verified announcements',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+    await locator.checklistController.toggleDocument('dir_aadhaar_update', 0);
+    await locator.savedGuidesController.saveForm(
+      'dir_pan_application',
+      collection: 'Priority',
+    );
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(
+      find.text('Incomplete Checklist: Aadhaar Address Update'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Saved Guide Reminder: PAN Card Application'),
+      findsOneWidget,
+    );
+    expect(find.text('Scholarship Checklist Window Open'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text('All Caught Up'), findsOneWidget);
+  });
 }

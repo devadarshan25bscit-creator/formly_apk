@@ -7,6 +7,7 @@ import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import '../controllers/notifications_controller.dart';
 import '../controllers/quiz_score_controller.dart';
 import '../controllers/saved_guides_controller.dart';
 import '../controllers/home_controller.dart';
@@ -16,6 +17,7 @@ import 'explore_forms_page.dart';
 import 'form_directory_page.dart';
 import 'form_wizard_page.dart';
 import 'history_page.dart';
+import 'notifications_page.dart';
 import 'saved_guides_page.dart';
 import 'settings_page.dart';
 import 'submission_detail_page.dart';
@@ -32,6 +34,7 @@ class AppShellPage extends StatefulWidget {
     required this.checklistController,
     required this.quizScoreController,
     required this.savedGuidesController,
+    required this.notificationsController,
     required this.onSignedOut,
   });
 
@@ -43,6 +46,7 @@ class AppShellPage extends StatefulWidget {
   final DocumentChecklistController checklistController;
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
+  final NotificationsController notificationsController;
   final VoidCallback onSignedOut;
 
   @override
@@ -74,6 +78,24 @@ class _AppShellPageState extends State<AppShellPage> {
         ),
       );
     }
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => NotificationsPage(
+          notificationsController: widget.notificationsController,
+          checklistController: widget.checklistController,
+          savedGuidesController: widget.savedGuidesController,
+          guideProgressController: widget.guideProgressController,
+          onStartTemplateId: (templateId) {
+            final template =
+                widget.homeController.findTemplateById(templateId);
+            if (template != null) _openWizard(template);
+          },
+        ),
+      ),
+    );
   }
 
   void _openSavedGuides() {
@@ -198,6 +220,29 @@ class _AppShellPageState extends State<AppShellPage> {
               : AppBar(
                   title: const Text(AppConstants.appName),
                   actions: [
+                    ListenableBuilder(
+                      listenable: Listenable.merge([
+                        widget.notificationsController,
+                        widget.checklistController,
+                        widget.savedGuidesController,
+                      ]),
+                      builder: (context, _) {
+                        final unread =
+                            widget.notificationsController.unreadCount(
+                          checklistController: widget.checklistController,
+                          savedGuidesController: widget.savedGuidesController,
+                        );
+                        return IconButton(
+                          tooltip: 'Notifications',
+                          icon: Badge(
+                            isLabelVisible: unread > 0,
+                            label: Text('$unread'),
+                            child: const Icon(Icons.notifications_outlined),
+                          ),
+                          onPressed: _openNotifications,
+                        );
+                      },
+                    ),
                     ListenableBuilder(
                       listenable: widget.savedGuidesController,
                       builder: (context, _) {

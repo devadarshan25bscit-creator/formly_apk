@@ -14,6 +14,7 @@ import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/document_checklist_controller.dart';
 import '../presentation/controllers/guide_progress_controller.dart';
+import '../presentation/controllers/notifications_controller.dart';
 import '../presentation/controllers/quiz_score_controller.dart';
 import '../presentation/controllers/saved_guides_controller.dart';
 import '../presentation/controllers/home_controller.dart';
@@ -31,6 +32,7 @@ class ServiceLocator {
     required this.checklistController,
     required this.quizScoreController,
     required this.savedGuidesController,
+    required this.notificationsController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -49,6 +51,7 @@ class ServiceLocator {
   final DocumentChecklistController checklistController;
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
+  final NotificationsController notificationsController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -87,6 +90,9 @@ class ServiceLocator {
     final savedGuidesController = SavedGuidesController(prefs: sharedPrefs);
     await savedGuidesController.load();
 
+    final notificationsController = NotificationsController(prefs: sharedPrefs);
+    await notificationsController.load();
+
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
     );
@@ -117,6 +123,7 @@ class ServiceLocator {
       checklistController: checklistController,
       quizScoreController: quizScoreController,
       savedGuidesController: savedGuidesController,
+      notificationsController: notificationsController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,
