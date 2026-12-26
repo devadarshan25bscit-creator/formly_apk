@@ -7,6 +7,7 @@ import '../../domain/entities/form_template_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import '../controllers/help_center_controller.dart';
 import '../controllers/notifications_controller.dart';
 import '../controllers/quiz_score_controller.dart';
 import '../controllers/saved_guides_controller.dart';
@@ -36,6 +37,7 @@ class AppShellPage extends StatefulWidget {
     required this.quizScoreController,
     required this.savedGuidesController,
     required this.notificationsController,
+    required this.helpCenterController,
     required this.syncController,
     required this.onSignedOut,
   });
@@ -49,6 +51,7 @@ class AppShellPage extends StatefulWidget {
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
   final NotificationsController notificationsController;
+  final HelpCenterController helpCenterController;
   final SyncController syncController;
   final VoidCallback onSignedOut;
 
@@ -186,6 +189,7 @@ class _AppShellPageState extends State<AppShellPage> {
               checklistController: widget.checklistController,
               guideProgressController: widget.guideProgressController,
               syncController: widget.syncController,
+              helpCenterController: widget.helpCenterController,
               onSignedOut: widget.onSignedOut,
               onOpenDirectory: () => setState(() => _selectedIndex = 1),
               onStartTemplateId: (templateId) {

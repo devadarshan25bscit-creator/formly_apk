@@ -11,11 +11,13 @@ import '../../domain/entities/quiz_entity.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import '../controllers/help_center_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/quiz_score_controller.dart';
 import '../controllers/saved_guides_controller.dart';
 import '../controllers/sync_controller.dart';
 import 'form_detail_page.dart';
+import 'help_center_page.dart';
 import 'quizzes_page.dart';
 import 'saved_guides_page.dart';
 import 'settings_page.dart';
@@ -33,6 +35,7 @@ class ProfilePage extends StatelessWidget {
     required this.checklistController,
     required this.guideProgressController,
     required this.syncController,
+    this.helpCenterController,
     required this.onSignedOut,
     required this.onOpenDirectory,
     required this.onStartTemplateId,
@@ -46,6 +49,7 @@ class ProfilePage extends StatelessWidget {
   final DocumentChecklistController checklistController;
   final GuideProgressController guideProgressController;
   final SyncController syncController;
+  final HelpCenterController? helpCenterController;
   final VoidCallback onSignedOut;
   final VoidCallback onOpenDirectory;
   final ValueChanged<String> onStartTemplateId;
@@ -478,6 +482,34 @@ class ProfilePage extends StatelessWidget {
                             ),
                             onTap: () => _openFullSettings(context),
                           ),
+                          if (helpCenterController != null) ...[
+                            const Divider(height: 1),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              leading: Icon(
+                                Icons.help_outline_rounded,
+                                color: colorScheme.primary,
+                              ),
+                              title: const Text('Help Centre'),
+                              subtitle: const Text(
+                                'FAQs, support, feedback & reports',
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                              ),
+                              onTap: () {
+                                Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) => HelpCenterPage(
+                                      helpController: helpCenterController!,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ],
                       ),
                     ),

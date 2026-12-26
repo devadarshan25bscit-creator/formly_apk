@@ -15,6 +15,7 @@ import '../domain/usecases/save_submission.dart';
 import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/document_checklist_controller.dart';
 import '../presentation/controllers/guide_progress_controller.dart';
+import '../presentation/controllers/help_center_controller.dart';
 import '../presentation/controllers/notifications_controller.dart';
 import '../presentation/controllers/quiz_score_controller.dart';
 import '../presentation/controllers/saved_guides_controller.dart';
@@ -35,6 +36,7 @@ class ServiceLocator {
     required this.quizScoreController,
     required this.savedGuidesController,
     required this.notificationsController,
+    required this.helpCenterController,
     required this.syncController,
     required this.templateRepository,
     required this.submissionRepository,
@@ -55,6 +57,7 @@ class ServiceLocator {
   final QuizScoreController quizScoreController;
   final SavedGuidesController savedGuidesController;
   final NotificationsController notificationsController;
+  final HelpCenterController helpCenterController;
   final SyncController syncController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
@@ -97,6 +100,9 @@ class ServiceLocator {
     final notificationsController = NotificationsController(prefs: sharedPrefs);
     await notificationsController.load();
 
+    final helpCenterController = HelpCenterController(prefs: sharedPrefs);
+    await helpCenterController.load();
+
     final syncController = SyncController(
       cloudRepository: FirestoreSyncService(),
       authController: authController,
@@ -137,6 +143,7 @@ class ServiceLocator {
       quizScoreController: quizScoreController,
       savedGuidesController: savedGuidesController,
       notificationsController: notificationsController,
+      helpCenterController: helpCenterController,
       syncController: syncController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,

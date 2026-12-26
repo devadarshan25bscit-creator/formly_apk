@@ -473,4 +473,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Log in to Formly'), findsOneWidget);
   });
+
+  testWidgets('Help Centre searches FAQs and exposes support, feedback, and report options',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+    await tester.pumpAndSettle();
+
+    final helpTile = find.text('Help Centre');
+    await tester.ensureVisible(helpTile);
+    await tester.pumpAndSettle();
+    await tester.tap(helpTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('How can we help you?'), findsOneWidget);
+    expect(find.text('Contact Support'), findsOneWidget);
+    expect(find.text('Feedback'), findsOneWidget);
+    expect(find.text('Report Info'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'offline');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Does Formly work without an internet connection?'),
+      findsOneWidget,
+    );
+  });
 }
