@@ -11,10 +11,14 @@ class DirectoryFormCard extends StatelessWidget {
     super.key,
     required this.form,
     required this.onTap,
+    this.isSaved = false,
+    this.onToggleSave,
   });
 
   final DirectoryFormEntity form;
   final VoidCallback onTap;
+  final bool isSaved;
+  final VoidCallback? onToggleSave;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +89,20 @@ class DirectoryFormCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (onToggleSave != null)
+                    IconButton(
+                      tooltip: isSaved ? 'Remove bookmark' : 'Save guide',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: onToggleSave,
+                      icon: Icon(
+                        isSaved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        color: isSaved
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

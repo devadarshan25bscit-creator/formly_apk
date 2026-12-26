@@ -15,6 +15,7 @@ import '../presentation/controllers/auth_controller.dart';
 import '../presentation/controllers/document_checklist_controller.dart';
 import '../presentation/controllers/guide_progress_controller.dart';
 import '../presentation/controllers/quiz_score_controller.dart';
+import '../presentation/controllers/saved_guides_controller.dart';
 import '../presentation/controllers/home_controller.dart';
 import '../presentation/controllers/onboarding_controller.dart';
 import '../presentation/controllers/search_history_controller.dart';
@@ -29,6 +30,7 @@ class ServiceLocator {
     required this.guideProgressController,
     required this.checklistController,
     required this.quizScoreController,
+    required this.savedGuidesController,
     required this.templateRepository,
     required this.submissionRepository,
     required this.getFormTemplates,
@@ -46,6 +48,7 @@ class ServiceLocator {
   final GuideProgressController guideProgressController;
   final DocumentChecklistController checklistController;
   final QuizScoreController quizScoreController;
+  final SavedGuidesController savedGuidesController;
   final FormTemplateRepository templateRepository;
   final SubmissionRepository submissionRepository;
   final GetFormTemplates getFormTemplates;
@@ -81,6 +84,9 @@ class ServiceLocator {
     final quizScoreController = QuizScoreController(prefs: sharedPrefs);
     await quizScoreController.load();
 
+    final savedGuidesController = SavedGuidesController(prefs: sharedPrefs);
+    await savedGuidesController.load();
+
     final localDataSource = SharedPrefsSubmissionLocalDataSource(
       prefs: sharedPrefs,
     );
@@ -110,6 +116,7 @@ class ServiceLocator {
       guideProgressController: guideProgressController,
       checklistController: checklistController,
       quizScoreController: quizScoreController,
+      savedGuidesController: savedGuidesController,
       templateRepository: templateRepository,
       submissionRepository: submissionRepository,
       getFormTemplates: getFormTemplates,

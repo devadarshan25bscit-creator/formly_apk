@@ -18,6 +18,7 @@ class AppConstants {
   static const String documentChecklistStorageKey =
       'formly_document_checklists_v1';
   static const String quizScoresStorageKey = 'formly_quiz_scores_v1';
+  static const String savedGuidesStorageKey = 'formly_saved_guides_v1';
 
   // Responsive layout breakpoints
   static const double wideBreakpoint = 840;

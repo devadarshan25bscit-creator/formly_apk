@@ -8,6 +8,7 @@ import '../controllers/auth_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/quiz_score_controller.dart';
+import '../controllers/saved_guides_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/formly_logo.dart';
@@ -15,6 +16,7 @@ import 'explore_forms_page.dart';
 import 'form_directory_page.dart';
 import 'form_wizard_page.dart';
 import 'history_page.dart';
+import 'saved_guides_page.dart';
 import 'settings_page.dart';
 import 'submission_detail_page.dart';
 
@@ -29,6 +31,7 @@ class AppShellPage extends StatefulWidget {
     required this.guideProgressController,
     required this.checklistController,
     required this.quizScoreController,
+    required this.savedGuidesController,
     required this.onSignedOut,
   });
 
@@ -39,6 +42,7 @@ class AppShellPage extends StatefulWidget {
   final GuideProgressController guideProgressController;
   final DocumentChecklistController checklistController;
   final QuizScoreController quizScoreController;
+  final SavedGuidesController savedGuidesController;
   final VoidCallback onSignedOut;
 
   @override
@@ -70,6 +74,24 @@ class _AppShellPageState extends State<AppShellPage> {
         ),
       );
     }
+  }
+
+  void _openSavedGuides() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SavedGuidesPage(
+          savedGuidesController: widget.savedGuidesController,
+          guideProgressController: widget.guideProgressController,
+          checklistController: widget.checklistController,
+          onStartTemplateId: (templateId) {
+            final template =
+                widget.homeController.findTemplateById(templateId);
+            if (template != null) _openWizard(template);
+          },
+          onBrowseDirectory: () => setState(() => _selectedIndex = 1),
+        ),
+      ),
+    );
   }
 
   Future<void> _openSubmissionDetail(FormSubmissionEntity submission) async {
@@ -112,6 +134,7 @@ class _AppShellPageState extends State<AppShellPage> {
               guideProgressController: widget.guideProgressController,
               checklistController: widget.checklistController,
               quizScoreController: widget.quizScoreController,
+              savedGuidesController: widget.savedGuidesController,
               onStartTemplate: _openWizard,
               onOpenHistory: () => setState(() => _selectedIndex = 2),
               onOpenDirectory: () => setState(() => _selectedIndex = 1),
@@ -121,6 +144,7 @@ class _AppShellPageState extends State<AppShellPage> {
               searchHistoryController: widget.searchHistoryController,
               guideProgressController: widget.guideProgressController,
               checklistController: widget.checklistController,
+              savedGuidesController: widget.savedGuidesController,
               onStartTemplate: _openWizard,
             ),
             HistoryPage(
@@ -174,6 +198,22 @@ class _AppShellPageState extends State<AppShellPage> {
               : AppBar(
                   title: const Text(AppConstants.appName),
                   actions: [
+                    ListenableBuilder(
+                      listenable: widget.savedGuidesController,
+                      builder: (context, _) {
+                        final savedCount =
+                            widget.savedGuidesController.savedCount;
+                        return IconButton(
+                          tooltip: 'Saved guides',
+                          icon: Badge(
+                            isLabelVisible: savedCount > 0,
+                            label: Text('$savedCount'),
+                            child: const Icon(Icons.bookmarks_outlined),
+                          ),
+                          onPressed: _openSavedGuides,
+                        );
+                      },
+                    ),
                     ListenableBuilder(
                       listenable: widget.themeController,
                       builder: (context, _) {

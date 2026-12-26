@@ -14,6 +14,7 @@ import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
 import '../controllers/quiz_score_controller.dart';
+import '../controllers/saved_guides_controller.dart';
 import '../widgets/category_style.dart';
 import '../widgets/dashboard_greeting_header.dart';
 import '../widgets/dashboard_quick_actions.dart';
@@ -25,6 +26,7 @@ import 'eligibility_checker_page.dart';
 import 'interactive_guide_page.dart';
 import 'quizzes_page.dart';
 import 'sample_forms_page.dart';
+import 'saved_guides_page.dart';
 
 /// Main dashboard featuring greeting, search bar, quick actions, categories,
 /// popular forms, and recent preparation guides.
@@ -36,6 +38,7 @@ class ExploreFormsPage extends StatefulWidget {
     this.guideProgressController,
     this.checklistController,
     this.quizScoreController,
+    this.savedGuidesController,
     required this.onStartTemplate,
     required this.onOpenHistory,
     this.onOpenDirectory,
@@ -46,6 +49,7 @@ class ExploreFormsPage extends StatefulWidget {
   final GuideProgressController? guideProgressController;
   final DocumentChecklistController? checklistController;
   final QuizScoreController? quizScoreController;
+  final SavedGuidesController? savedGuidesController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
   final VoidCallback onOpenHistory;
   final VoidCallback? onOpenDirectory;
@@ -398,6 +402,86 @@ class _ExploreFormsPageState extends State<ExploreFormsPage> {
                         ),
                       ),
                     ),
+                  ),
+                ],
+                if (widget.savedGuidesController != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ListenableBuilder(
+                    listenable: widget.savedGuidesController!,
+                    builder: (context, _) {
+                      final savedCount =
+                          widget.savedGuidesController!.savedCount;
+                      return Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => SavedGuidesPage(
+                                  savedGuidesController:
+                                      widget.savedGuidesController!,
+                                  guideProgressController:
+                                      widget.guideProgressController,
+                                  checklistController:
+                                      widget.checklistController,
+                                  onStartTemplateId: _launchById,
+                                  onBrowseDirectory: widget.onOpenDirectory,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: AppSpacing.compactCardPadding,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primaryContainer,
+                                    borderRadius: BorderRadius.circular(
+                                      AppSpacing.radiusMd,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.bookmarks_outlined,
+                                    color: colorScheme.primary,
+                                    size: 22,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm + 2),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Saved Guides',
+                                        style: theme.textTheme.titleMedium,
+                                      ),
+                                      Text(
+                                        savedCount == 0
+                                            ? 'Bookmark & organize your favorite forms.'
+                                            : '$savedCount saved form${savedCount == 1 ? '' : 's'} organized in folders.',
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: colorScheme.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xl),

@@ -11,6 +11,7 @@ import '../controllers/directory_controller.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
 import '../controllers/home_controller.dart';
+import '../controllers/saved_guides_controller.dart';
 import '../controllers/search_history_controller.dart';
 import '../widgets/directory_form_card.dart';
 import '../widgets/smart_search_panel.dart';
@@ -25,6 +26,7 @@ class FormDirectoryPage extends StatefulWidget {
     required this.searchHistoryController,
     required this.guideProgressController,
     required this.checklistController,
+    this.savedGuidesController,
     required this.onStartTemplate,
   });
 
@@ -32,6 +34,7 @@ class FormDirectoryPage extends StatefulWidget {
   final SearchHistoryController searchHistoryController;
   final GuideProgressController guideProgressController;
   final DocumentChecklistController checklistController;
+  final SavedGuidesController? savedGuidesController;
   final ValueChanged<FormTemplateEntity> onStartTemplate;
 
   @override
@@ -85,6 +88,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
           form: form,
           guideProgressController: widget.guideProgressController,
           checklistController: widget.checklistController,
+          savedGuidesController: widget.savedGuidesController,
           onStartWizard: linked != null
               ? () => widget.onStartTemplate(linked)
               : null,
@@ -133,6 +137,7 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
       listenable: Listenable.merge([
         _directoryController,
         widget.searchHistoryController,
+        if (widget.savedGuidesController != null) widget.savedGuidesController!,
       ]),
       builder: (context, _) {
         final forms = _directoryController.visibleForms;
@@ -375,6 +380,28 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                               for (var i = 0; i < forms.length; i++) ...[
                                 DirectoryFormCard(
                                   form: forms[i],
+                                  isSaved: widget.savedGuidesController
+                                          ?.isSaved(forms[i].id) ??
+                                      false,
+                                  onToggleSave: widget.savedGuidesController !=
+                                          null
+                                      ? () async {
+                                          final savedNow = await widget
+                                              .savedGuidesController!
+                                              .toggleSave(forms[i].id);
+                                          if (!context.mounted) return;
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                savedNow
+                                                    ? 'Saved "${forms[i].title}" to Saved Guides.'
+                                                    : 'Removed "${forms[i].title}" from Saved Guides.',
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      : null,
                                   onTap: () => _openFormDetail(forms[i]),
                                 ),
                                 if (i < forms.length - 1)
@@ -394,6 +421,28 @@ class _FormDirectoryPageState extends State<FormDirectoryPage> {
                               width: cardWidth,
                               child: DirectoryFormCard(
                                 form: form,
+                                isSaved: widget.savedGuidesController
+                                        ?.isSaved(form.id) ??
+                                    false,
+                                onToggleSave:
+                                    widget.savedGuidesController != null
+                                        ? () async {
+                                            final savedNow = await widget
+                                                .savedGuidesController!
+                                                .toggleSave(form.id);
+                                            if (!context.mounted) return;
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  savedNow
+                                                      ? 'Saved "${form.title}" to Saved Guides.'
+                                                      : 'Removed "${form.title}" from Saved Guides.',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        : null,
                                 onTap: () => _openFormDetail(form),
                               ),
                             );

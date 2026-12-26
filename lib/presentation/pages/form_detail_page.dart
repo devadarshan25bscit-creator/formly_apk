@@ -9,6 +9,7 @@ import '../../data/datasources/sample_form_seed.dart';
 import '../../domain/entities/directory_form_entity.dart';
 import '../controllers/document_checklist_controller.dart';
 import '../controllers/guide_progress_controller.dart';
+import '../controllers/saved_guides_controller.dart';
 import 'document_checklist_page.dart';
 import 'interactive_guide_page.dart';
 import 'sample_forms_page.dart';
@@ -21,12 +22,14 @@ class FormDetailPage extends StatefulWidget {
     required this.form,
     this.guideProgressController,
     this.checklistController,
+    this.savedGuidesController,
     this.onStartWizard,
   });
 
   final DirectoryFormEntity form;
   final GuideProgressController? guideProgressController;
   final DocumentChecklistController? checklistController;
+  final SavedGuidesController? savedGuidesController;
   final VoidCallback? onStartWizard;
 
   @override
@@ -114,6 +117,38 @@ class _FormDetailPageState extends State<FormDetailPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(form.categoryLabel),
+        actions: [
+          if (widget.savedGuidesController != null)
+            ListenableBuilder(
+              listenable: widget.savedGuidesController!,
+              builder: (context, _) {
+                final isSaved = widget.savedGuidesController!.isSaved(form.id);
+                return IconButton(
+                  tooltip: isSaved ? 'Remove from Saved' : 'Save guide',
+                  icon: Icon(
+                    isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: isSaved ? colorScheme.primary : null,
+                  ),
+                  onPressed: () async {
+                    final savedNow =
+                        await widget.savedGuidesController!.toggleSave(form.id);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          savedNow
+                              ? 'Saved "${form.title}" to Saved Guides.'
+                              : 'Removed "${form.title}" from Saved Guides.',
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+        ],
       ),
       body: Column(
         children: [

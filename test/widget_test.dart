@@ -349,4 +349,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Question 2 of 5'), findsOneWidget);
   });
+
+  testWidgets('Saved guides section supports bookmarking, search, and removal',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+    await locator.savedGuidesController.saveForm(
+      'dir_aadhaar_update',
+      collection: 'Priority',
+    );
+    await locator.savedGuidesController.saveForm(
+      'dir_scholarship',
+      collection: 'To Apply',
+    );
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    final savedCard = find.text('Saved Guides');
+    await tester.ensureVisible(savedCard);
+    await tester.pumpAndSettle();
+    await tester.tap(savedCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 Saved Guides'), findsOneWidget);
+    expect(find.text('Aadhaar Address Update'), findsOneWidget);
+    expect(find.text('Scholarship Application'), findsOneWidget);
+
+    // Filter by Priority folder
+    await tester.tap(find.widgetWithText(FilterChip, 'Priority (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aadhaar Address Update'), findsOneWidget);
+    expect(find.text('Scholarship Application'), findsNothing);
+
+    // Remove bookmark
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(locator.savedGuidesController.isSaved('dir_aadhaar_update'), isFalse);
+  });
 }
