@@ -245,10 +245,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(locator.searchHistoryController.recentQueries, contains('schol'));
 
-    // Switch to Settings tab and change theme mode to Dark
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Settings'));
+    // Switch to Profile tab and change theme mode to Dark
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Firebase Cloud Sync'), findsOneWidget);
+    expect(find.text('Saved Guides'), findsWidgets);
+    expect(find.text('Quiz Scores'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     final darkBtn = find.text('Dark');
     await tester.ensureVisible(darkBtn);
     await tester.pumpAndSettle();
@@ -430,5 +432,45 @@ void main() {
     await tester.tap(find.text('Mark all read'));
     await tester.pumpAndSettle();
     expect(find.text('All Caught Up'), findsOneWidget);
+  });
+
+  testWidgets('Profile page displays details, saved guides, quiz scores, and logout dialog',
+      (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({
+      AppConstants.onboardingCompletedStorageKey: true,
+      AppConstants.authSessionStorageKey: _encodedGuestSession(),
+    });
+    final locator = await ServiceLocator.create();
+    await locator.savedGuidesController.saveForm(
+      'dir_scholarship',
+      collection: 'Priority',
+    );
+    await locator.quizScoreController.saveAttempt(
+      quizId: 'quiz_identity_kyc',
+      score: 4,
+      totalQuestions: 5,
+    );
+
+    await tester.pumpWidget(FormlyApp(locator: locator));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Guest'), findsWidgets);
+    expect(find.text('Scholarship Application'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('Cloud Sync'), findsOneWidget);
+
+    final exitBtn = find.text('Exit Guest & Sign In');
+    await tester.ensureVisible(exitBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(exitBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Exit guest mode?'), findsOneWidget);
+    await tester.tap(find.text('Exit Guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log in to Formly'), findsOneWidget);
   });
 }

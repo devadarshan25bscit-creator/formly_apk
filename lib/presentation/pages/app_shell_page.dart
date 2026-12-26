@@ -19,8 +19,8 @@ import 'form_directory_page.dart';
 import 'form_wizard_page.dart';
 import 'history_page.dart';
 import 'notifications_page.dart';
+import 'profile_page.dart';
 import 'saved_guides_page.dart';
-import 'settings_page.dart';
 import 'submission_detail_page.dart';
 
 /// Root responsive navigation shell using Material 3 NavigationBar / NavigationRail.
@@ -177,12 +177,22 @@ class _AppShellPageState extends State<AppShellPage> {
               onOpenSubmission: _openSubmissionDetail,
               onExploreForms: () => setState(() => _selectedIndex = 0),
             ),
-            SettingsPage(
-              themeController: widget.themeController,
-              homeController: widget.homeController,
+            ProfilePage(
               authController: widget.authController,
+              homeController: widget.homeController,
+              themeController: widget.themeController,
+              savedGuidesController: widget.savedGuidesController,
+              quizScoreController: widget.quizScoreController,
+              checklistController: widget.checklistController,
+              guideProgressController: widget.guideProgressController,
               syncController: widget.syncController,
               onSignedOut: widget.onSignedOut,
+              onOpenDirectory: () => setState(() => _selectedIndex = 1),
+              onStartTemplateId: (templateId) {
+                final template =
+                    widget.homeController.findTemplateById(templateId);
+                if (template != null) _openWizard(template);
+              },
             ),
           ],
         );
@@ -212,9 +222,9 @@ class _AppShellPageState extends State<AppShellPage> {
             label: 'History',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
           ),
         ];
 
@@ -354,9 +364,9 @@ class _AppShellPageState extends State<AppShellPage> {
                           label: const Text('History'),
                         ),
                         const NavigationRailDestination(
-                          icon: Icon(Icons.settings_outlined),
-                          selectedIcon: Icon(Icons.settings_rounded),
-                          label: Text('Settings'),
+                          icon: Icon(Icons.person_outline_rounded),
+                          selectedIcon: Icon(Icons.person_rounded),
+                          label: Text('Profile'),
                         ),
                       ],
                     ),
